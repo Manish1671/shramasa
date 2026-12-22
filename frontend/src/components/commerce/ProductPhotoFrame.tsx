@@ -16,7 +16,7 @@ type ProductPhotoFrameProps = {
 
 const SIZES = {
   card: "(min-width: 1024px) 300px, 45vw",
-  stage: "(min-width: 1024px) 480px, 90vw",
+  stage: "(min-width: 1024px) 400px, (min-width: 640px) 336px, 75vw",
   thumb: "112px",
 } as const;
 

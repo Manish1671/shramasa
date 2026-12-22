@@ -1,12 +1,34 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Banknote, ChevronDown, RotateCcw, Truck } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Customer Care",
   description:
     "Shipping, returns, payments, and order help for Shramasa orders across India.",
 };
+
+const QUICK_LINKS = [
+  {
+    href: "#shipping",
+    icon: Truck,
+    title: "Free delivery",
+    detail: "On every order within India",
+  },
+  {
+    href: "#returns",
+    icon: RotateCcw,
+    title: "7-day returns",
+    detail: "On unopened products",
+  },
+  {
+    href: "#faq",
+    icon: Banknote,
+    title: "Pay your way",
+    detail: "Cash on delivery or online",
+  },
+];
 
 function CareLink({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -32,10 +54,9 @@ const FAQS: Array<{ question: string; answer: ReactNode }> = [
     question: "How do I follow an order?",
     answer: (
       <>
-        Open{" "}
-        <CareLink href="/orders">your orders</CareLink> while signed in. Status
-        updates there as we pack and ship. We do not send automatic tracking
-        emails yet. For a courier update, use the{" "}
+        Open <CareLink href="/orders">your orders</CareLink> while signed in.
+        Status updates there as we pack and ship. We do not send automatic
+        tracking emails yet. For a courier update, use the{" "}
         <CareLink href="/contact">contact form</CareLink> with your order
         number.
       </>
@@ -76,8 +97,7 @@ const FAQS: Array<{ question: string; answer: ReactNode }> = [
     question: "I forgot my password.",
     answer: (
       <>
-        Use{" "}
-        <CareLink href="/forgot-password">forgot password</CareLink>. If you
+        Use <CareLink href="/forgot-password">forgot password</CareLink>. If you
         signed in with Google, return to login and continue with Google. If
         email reset is not active, the same page will point you to contact us.
       </>
@@ -98,27 +118,42 @@ const FAQS: Array<{ question: string; answer: ReactNode }> = [
 
 export default function CarePage() {
   return (
-    <main className="px-6 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
+    <main className="px-6 py-8 sm:px-8 sm:py-12 lg:px-10">
       <div className="mx-auto max-w-[80rem]">
-        <div className="max-w-2xl border-b border-border pb-12">
-          <p className="eyebrow">Customer care</p>
-          <h1 className="type-h2 mt-4 text-balance">
-            Shipping, returns, and answers
-          </h1>
-          <p className="type-body mt-6">
-            Practical policies for how we ship, take returns, and help with
-            orders across India.
+        <header className="rounded-3xl bg-honey px-6 py-7 sm:px-10 sm:py-10">
+          <h1 className="type-h2 text-balance">How can we help?</h1>
+          <p className="mt-2 max-w-xl text-base leading-7 text-foreground/80">
+            Delivery, returns and answers to common questions.
           </p>
-        </div>
+        </header>
 
-        <div className="mt-4 max-w-2xl">
-          <article
-            id="shipping"
-            className="scroll-mt-28 border-b border-border py-10 sm:py-12"
-          >
+        <ul className="mt-4 grid gap-3 sm:grid-cols-3 sm:gap-4">
+          {QUICK_LINKS.map(({ href, icon: Icon, title, detail }) => (
+            <li key={href}>
+              <Link
+                href={href}
+                className="flex h-full items-center gap-4 rounded-3xl bg-secondary px-5 py-4 transition-colors duration-300 hover:bg-clay"
+              >
+                <Icon
+                  className="size-6 shrink-0"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
+                <span>
+                  <span className="block font-medium">{title}</span>
+                  <span className="block text-sm leading-5 text-foreground/75">
+                    {detail}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-6 grid gap-x-14 lg:grid-cols-2">
+          <article id="shipping" className="scroll-mt-28 py-8 sm:py-10">
             <h2 className="type-h3">Shipping</h2>
-            <div className="editorial-rule mt-4" />
-            <div className="mt-4 space-y-4 text-sm leading-7 text-muted-foreground">
+            <div className="mt-4 space-y-4 text-[0.95rem] leading-7 text-foreground/80">
               <p>
                 We ship only within India, to a full address with a 6-digit
                 pincode. Shipping is complimentary on every order — the amount
@@ -132,22 +167,17 @@ export default function CarePage() {
                 courier.
               </p>
               <p>
-                There is no live tracking number inside the shop yet. Your
-                order status lives in{" "}
-                <CareLink href="/orders">your account</CareLink>. When you need
-                a parcel update, send the order number through the{" "}
-                <CareLink href="/contact">contact form</CareLink>.
+                There is no live tracking number inside the shop yet. Your order
+                status lives in <CareLink href="/orders">your account</CareLink>
+                . When you need a parcel update, send the order number through
+                the <CareLink href="/contact">contact form</CareLink>.
               </p>
             </div>
           </article>
 
-          <article
-            id="returns"
-            className="scroll-mt-28 border-b border-border py-10 sm:py-12"
-          >
+          <article id="returns" className="scroll-mt-28 py-8 sm:py-10">
             <h2 className="type-h3">Returns</h2>
-            <div className="editorial-rule mt-4" />
-            <div className="mt-4 space-y-4 text-sm leading-7 text-muted-foreground">
+            <div className="mt-4 space-y-4 text-[0.95rem] leading-7 text-foreground/80">
               <p>
                 Unopened products in original packaging may be returned within 7
                 days of delivery. Opened or used items cannot be returned for
@@ -172,30 +202,34 @@ export default function CarePage() {
 
           <article
             id="faq"
-            className="scroll-mt-28 border-b border-border py-10 sm:py-12"
+            className="lg:col-span-2 scroll-mt-28 py-8 sm:py-10"
           >
             <h2 className="type-h3">FAQs</h2>
-            <div className="editorial-rule mt-4" />
-            <dl className="mt-6 space-y-8">
+            <div className="mt-5 border-t border-border">
               {FAQS.map((item) => (
-                <div key={item.question}>
-                  <dt className="text-sm font-medium text-foreground">
+                <details
+                  key={item.question}
+                  className="group border-b border-border"
+                >
+                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-base font-medium transition-opacity duration-300 hover:opacity-70 [&::-webkit-details-marker]:hidden">
                     {item.question}
-                  </dt>
-                  <dd className="mt-2 text-sm leading-7 text-muted-foreground">
+                    <ChevronDown
+                      className="size-4 shrink-0 transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none"
+                      aria-hidden="true"
+                    />
+                  </summary>
+                  <p className="max-w-3xl pr-8 pb-5 text-[0.95rem] leading-7 text-foreground/80">
                     {item.answer}
-                  </dd>
-                </div>
+                  </p>
+                </details>
               ))}
-            </dl>
+            </div>
           </article>
         </div>
 
         <p className="mt-12 max-w-2xl text-sm text-muted-foreground">
-          Still need help?{" "}
-          <CareLink href="/contact">Send a message</CareLink>
-          . Related:{" "}
-          <CareLink href="/terms">Terms of Use</CareLink> and{" "}
+          Still need help? <CareLink href="/contact">Send a message</CareLink>.
+          Related: <CareLink href="/terms">Terms of Use</CareLink> and{" "}
           <CareLink href="/privacy">Privacy Policy</CareLink>.
         </p>
       </div>

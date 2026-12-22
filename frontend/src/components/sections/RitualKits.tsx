@@ -60,7 +60,7 @@ export async function RitualKits() {
     priceLine(products.find((product) => product.slug === slug));
 
   return (
-    <Section className="pt-0 sm:pt-0 lg:pt-0">
+    <Section>
       <div className="rise">
         <div className="grid overflow-hidden rounded-[2rem] bg-primary text-primary-foreground lg:grid-cols-[1fr_1.25fr]">
           <div className="order-2 self-center px-6 py-8 sm:p-12">

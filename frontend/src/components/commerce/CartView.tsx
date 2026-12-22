@@ -1,9 +1,10 @@
 "use client";
 
+import { ProductCard } from "@/components/commerce/ProductCard";
 import { ProductThumb } from "@/components/commerce/ProductThumb";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Minus, Plus, ShoppingBag } from "lucide-react";
+import { Minus, Plus, ShoppingBag } from "lucide-react";
 import { useState, useTransition } from "react";
 
 import {
@@ -12,27 +13,42 @@ import {
   updateCartItemAction,
 } from "@/app/commerce/actions";
 import { Button, buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-} from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { formatInr } from "@/lib/format";
-import type { Cart } from "@/lib/types";
+import { productBenefit } from "@/lib/product-benefits";
+import type { Cart, Product } from "@/lib/types";
 
 type CartViewProps = {
   initialCart: Cart;
+  /** Products that complete the routine already in the cart. */
+  suggestions: Product[];
 };
 
-export function CartView({ initialCart }: CartViewProps) {
+export function CartView({ initialCart, suggestions }: CartViewProps) {
   const router = useRouter();
   const [cart, setCart] = useState(initialCart);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
-  function run(action: () => Promise<{ ok: boolean; error: string | null; data: Cart | null }>) {
+  // Adding a suggestion refreshes the page with a newer cart.
+  const [seenCart, setSeenCart] = useState(initialCart);
+  if (seenCart !== initialCart) {
+    setSeenCart(initialCart);
+    setCart(initialCart);
+  }
+
+  const saved = cart.items.reduce((sum, item) => {
+    const each =
+      Number(item.product.compareAtPrice ?? 0) - Number(item.product.price);
+    return each > 0 ? sum + each * item.quantity : sum;
+  }, 0);
+
+  function run(
+    action: () => Promise<{
+      ok: boolean;
+      error: string | null;
+      data: Cart | null;
+    }>,
+  ) {
     setError(null);
     startTransition(async () => {
       const result = await action();
@@ -55,9 +71,7 @@ export function CartView({ initialCart }: CartViewProps) {
               aria-hidden="true"
             />
           </div>
-          <h1 className="type-h3 mt-8">
-            Your cart is empty
-          </h1>
+          <h1 className="type-h3 mt-8">Your cart is empty</h1>
           <p className="mt-4 text-base leading-7 text-muted-foreground">
             Find skin, hair and body care for every day.
           </p>
@@ -73,20 +87,14 @@ export function CartView({ initialCart }: CartViewProps) {
   }
 
   return (
-    <main className="px-6 py-16 sm:py-20 lg:py-24">
-      <div className="mx-auto max-w-7xl">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="type-h2">
-              Shopping Cart
-            </h1>
-            <p className="mt-4 text-base text-muted-foreground">
-              Review your selected essentials before checkout.
-            </p>
-          </div>
+    <main className="px-5 py-8 sm:px-8 sm:py-12 lg:px-10">
+      <div className="mx-auto max-w-[80rem]">
+        <div className="flex items-end justify-between gap-4">
+          <h1 className="type-h2">Your cart</h1>
           <Button
             type="button"
             variant="ghost"
+            className="h-10 px-3 text-foreground/75"
             disabled={pending}
             onClick={() => run(() => clearCartAction())}
           >
@@ -100,177 +108,196 @@ export function CartView({ initialCart }: CartViewProps) {
           </p>
         ) : null}
 
-        <div className="mt-12 grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="mt-6 grid items-start gap-8 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-12">
           <section aria-labelledby="cart-items-heading">
-            <div className="flex items-center justify-between">
-              <h2 id="cart-items-heading" className="text-xl font-semibold">
-                Cart Items
-              </h2>
-              <span className="text-sm text-muted-foreground">
-                {cart.itemCount} {cart.itemCount === 1 ? "item" : "items"}
-              </span>
-            </div>
+            <h2 id="cart-items-heading" className="sr-only">
+              Cart items
+            </h2>
+            <ul className="space-y-3">
+              {cart.items.map((item) => (
+                <li
+                  key={item.id}
+                  className="flex gap-4 rounded-3xl bg-card p-3 pr-4 sm:gap-6 sm:p-4 sm:pr-6"
+                >
+                  <Link
+                    href={`/shop/${item.product.slug}`}
+                    className="w-20 shrink-0 min-[360px]:w-24 sm:w-28"
+                  >
+                    <ProductThumb
+                      slug={item.product.slug}
+                      alt={item.product.images[0]?.altText ?? item.product.name}
+                    />
+                  </Link>
 
-            <div className="mt-6 border-y border-border">
-              {cart.items.map((item, index) => {
-                const imageAlt =
-                  item.product.images[0]?.altText ?? item.product.name;
-
-                return (
-                  <div key={item.id}>
-                    <article className="grid gap-5 py-6 sm:grid-cols-[7rem_1fr_auto] sm:items-center">
-                      <Link href={`/shop/${item.product.slug}`} className="w-28">
-                        <ProductThumb
-                          slug={item.product.slug}
-                          alt={imageAlt}
-                          sizes="112px"
-                          className="w-28"
-                        />
-                      </Link>
-
-                      <div>
-                        <Link href={`/shop/${item.product.slug}`}>
-                          <h3 className="type-h4 decoration-foreground/30 underline-offset-[6px] hover:underline">
-                            {item.product.name}
-                          </h3>
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <div className="flex justify-between gap-3">
+                      <h3 className="type-h4 min-w-0">
+                        <Link
+                          href={`/shop/${item.product.slug}`}
+                          className="underline-offset-[5px] hover:underline"
+                        >
+                          {item.product.name}
                         </Link>
-                        <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
-                          {item.product.description}
-                        </p>
+                      </h3>
+                      <p className="shrink-0 pt-0.5 text-base font-medium tabular-nums">
+                        {formatInr(item.lineTotal)}
+                      </p>
+                    </div>
+                    <p className="mt-0.5 text-sm leading-5 text-foreground/75">
+                      {productBenefit(item.product.slug)}
+                    </p>
+
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 pt-3">
+                      <div
+                        className="flex items-center rounded-full border border-foreground/25"
+                        role="group"
+                        aria-label={`Quantity for ${item.product.name}`}
+                      >
                         <Button
                           type="button"
                           variant="ghost"
-                          size="sm"
-                          className="mt-4 px-0 text-muted-foreground"
-                          disabled={pending}
+                          size="icon"
+                          className="size-10"
+                          disabled={pending || item.quantity <= 1}
+                          aria-label={`Decrease ${item.product.name} quantity`}
                           onClick={() =>
-                            run(() => removeCartItemAction(item.productId))
+                            run(() =>
+                              updateCartItemAction(
+                                item.productId,
+                                item.quantity - 1,
+                              ),
+                            )
                           }
                         >
-                          Remove
+                          <Minus className="size-3.5" aria-hidden="true" />
+                        </Button>
+                        <span className="w-6 text-center text-sm tabular-nums">
+                          {item.quantity}
+                        </span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="size-10"
+                          disabled={
+                            pending || item.quantity >= item.product.stock
+                          }
+                          aria-label={`Increase ${item.product.name} quantity`}
+                          onClick={() =>
+                            run(() =>
+                              updateCartItemAction(
+                                item.productId,
+                                item.quantity + 1,
+                              ),
+                            )
+                          }
+                        >
+                          <Plus className="size-3.5" aria-hidden="true" />
                         </Button>
                       </div>
-
-                      <div className="flex items-center justify-between gap-6 sm:flex-col sm:items-end">
-                        <p className="font-semibold">
-                          {formatInr(item.lineTotal)}
-                        </p>
-                        <div
-                          className="inline-flex items-center rounded-lg border border-border"
-                          aria-label={`Quantity for ${item.product.name}`}
-                        >
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            disabled={pending || item.quantity <= 1}
-                            aria-label={`Decrease ${item.product.name} quantity`}
-                            onClick={() =>
-                              run(() =>
-                                updateCartItemAction(
-                                  item.productId,
-                                  item.quantity - 1,
-                                ),
-                              )
-                            }
-                          >
-                            <Minus aria-hidden="true" />
-                          </Button>
-                          <span className="w-8 text-center text-sm">
-                            {item.quantity}
-                          </span>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            disabled={
-                              pending || item.quantity >= item.product.stock
-                            }
-                            aria-label={`Increase ${item.product.name} quantity`}
-                            onClick={() =>
-                              run(() =>
-                                updateCartItemAction(
-                                  item.productId,
-                                  item.quantity + 1,
-                                ),
-                              )
-                            }
-                          >
-                            <Plus aria-hidden="true" />
-                          </Button>
-                        </div>
-                      </div>
-                    </article>
-                    {index < cart.items.length - 1 && <Separator />}
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        className="h-10 px-2 text-foreground/75"
+                        aria-label={`Remove ${item.product.name}`}
+                        disabled={pending}
+                        onClick={() =>
+                          run(() => removeCartItemAction(item.productId))
+                        }
+                      >
+                        Remove
+                      </Button>
+                    </div>
                   </div>
-                );
-              })}
-            </div>
+                </li>
+              ))}
+            </ul>
           </section>
 
-          <aside className="lg:sticky lg:top-24" aria-label="Order summary">
-            <Card>
-              <CardHeader>
-                <h2 className="type-h4">Order Summary</h2>
-              </CardHeader>
-
-              <CardContent className="space-y-4">
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Subtotal</span>
-                  <span>{formatInr(cart.subtotal)}</span>
+          <aside
+            className="lg:sticky lg:top-28"
+            aria-labelledby="order-summary"
+          >
+            <div className="rounded-3xl bg-honey p-6 sm:p-8">
+              <h2 id="order-summary" className="type-h3">
+                Order summary
+              </h2>
+              <dl className="mt-5 space-y-3 text-[0.95rem]">
+                <div className="flex justify-between">
+                  <dt className="text-foreground/75">
+                    Subtotal ({cart.itemCount}{" "}
+                    {cart.itemCount === 1 ? "item" : "items"})
+                  </dt>
+                  <dd className="tabular-nums">{formatInr(cart.subtotal)}</dd>
                 </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Shipping</span>
-                  <span>
+                <div className="flex justify-between">
+                  <dt className="text-foreground/75">Delivery</dt>
+                  <dd>
                     {Number(cart.shipping) === 0
                       ? "Free"
                       : formatInr(cart.shipping)}
-                  </span>
+                  </dd>
                 </div>
-                <Separator />
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold">Total</span>
-                  <span className="text-xl font-semibold">
+                <div className="flex items-baseline justify-between border-t border-foreground/15 pt-4 font-medium">
+                  <dt>Total</dt>
+                  <dd className="text-2xl tabular-nums">
                     {formatInr(cart.total)}
-                  </span>
+                  </dd>
                 </div>
-              </CardContent>
+              </dl>
+              {saved > 0 ? (
+                <p className="mt-4 rounded-2xl bg-apricot px-4 py-2.5 text-sm font-medium">
+                  You save {formatInr(saved)} on MRP
+                </p>
+              ) : null}
 
-              <CardFooter className="flex-col gap-3">
-                <Link
-                  href="/checkout"
-                  className={buttonVariants({
-                    size: "lg",
-                    className: "w-full",
-                  })}
-                >
-                  Proceed to Checkout
-                </Link>
-                <Link
-                  href="/shop"
-                  className={buttonVariants({
-                    variant: "outline",
-                    size: "lg",
-                    className: "w-full",
-                  })}
-                >
-                  Continue Shopping
-                </Link>
-              </CardFooter>
-            </Card>
-
-            <div className="mt-6 space-y-3 px-2 text-sm text-muted-foreground">
-              {["Secure checkout", "Ships across India", "Easy returns"].map(
-                (item) => (
-                  <p key={item} className="flex items-center gap-2">
-                    <Check className="size-4" aria-hidden="true" />
-                    {item}
-                  </p>
-                ),
-              )}
+              <Link
+                href="/checkout"
+                className={buttonVariants({
+                  size: "lg",
+                  className: "mt-5 hidden h-13 w-full text-base lg:flex",
+                })}
+              >
+                Go to checkout
+              </Link>
+              <p className="mt-4 text-sm leading-6 text-foreground/75">
+                Pay online or in cash on delivery. Unopened products can be
+                returned within 7 days.
+              </p>
             </div>
           </aside>
         </div>
+
+        {suggestions.length > 0 ? (
+          <section className="mt-14 sm:mt-20" aria-labelledby="goes-well">
+            <h2 id="goes-well" className="type-h2">
+              Complete your routine
+            </h2>
+            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 sm:mt-8 sm:gap-x-8 lg:grid-cols-4">
+              {suggestions.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          </section>
+        ) : null}
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 border-t border-border bg-card px-5 py-3 lg:hidden">
+        <p className="flex-1">
+          <span className="block text-sm text-foreground/75">Total</span>
+          <span className="text-lg leading-tight font-medium tabular-nums">
+            {formatInr(cart.total)}
+          </span>
+        </p>
+        <Link
+          href="/checkout"
+          className={buttonVariants({
+            size: "lg",
+            className: "h-12 px-8 text-base",
+          })}
+        >
+          Checkout
+        </Link>
       </div>
     </main>
   );

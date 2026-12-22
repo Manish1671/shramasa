@@ -2,7 +2,6 @@
 
 import { ProductThumb } from "@/components/commerce/ProductThumb";
 import { useRouter } from "next/navigation";
-import { Check } from "lucide-react";
 import { useState, useTransition } from "react";
 
 import {
@@ -130,7 +129,8 @@ export function CheckoutView({ user, cart, addresses }: CheckoutViewProps) {
         fullName: String(formData.get("fullName") ?? "").trim(),
         phone: String(formData.get("phone") ?? "").trim(),
         addressLine1: String(formData.get("addressLine1") ?? "").trim(),
-        addressLine2: String(formData.get("addressLine2") ?? "").trim() || undefined,
+        addressLine2:
+          String(formData.get("addressLine2") ?? "").trim() || undefined,
         city: String(formData.get("city") ?? "").trim(),
         state: String(formData.get("state") ?? "").trim(),
         pincode: String(formData.get("pincode") ?? "").trim(),
@@ -149,14 +149,9 @@ export function CheckoutView({ user, cart, addresses }: CheckoutViewProps) {
   }
 
   return (
-    <main className="px-6 py-16 sm:py-20 lg:py-24">
-      <div className="mx-auto max-w-7xl">
-        <h1 className="type-h2">
-          Checkout
-        </h1>
-        <p className="mt-4 text-base text-muted-foreground">
-          Complete your details to place your order securely.
-        </p>
+    <main className="px-5 py-8 sm:px-8 sm:py-12 lg:px-10">
+      <div className="mx-auto max-w-[80rem]">
+        <h1 className="type-h2">Checkout</h1>
 
         {error ? (
           <p className="mt-6 text-sm text-destructive" role="alert">
@@ -164,31 +159,18 @@ export function CheckoutView({ user, cart, addresses }: CheckoutViewProps) {
           </p>
         ) : null}
 
-        <div className="mt-12 grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_24rem]">
-          <div className="space-y-8">
-            <Card>
-              <CardHeader>
-              <h2 className="type-h4">Contact</h2>
-              </CardHeader>
-              <CardContent className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2 sm:col-span-2">
-                  <Label>Name</Label>
-                  <Input value={user.name} disabled className="h-10" />
-                </div>
-                <div className="space-y-2">
-                  <Label>Email</Label>
-                  <Input value={user.email} disabled className="h-10" />
-                </div>
-                <div className="space-y-2">
-                  <Label>Phone</Label>
-                  <Input value={user.phone ?? ""} disabled className="h-10" />
-                </div>
-              </CardContent>
-            </Card>
+        <div className="mt-6 grid items-start gap-6 lg:mt-8 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_24rem]">
+          <div className="space-y-5">
+            <p className="rounded-2xl bg-honey px-5 py-4 text-[0.95rem] leading-6">
+              Ordering as <span className="font-medium">{user.name}</span>
+              <span className="block text-sm break-words text-foreground/75">
+                {[user.email, user.phone].filter(Boolean).join(", ")}
+              </span>
+            </p>
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between gap-4">
-                <h2 className="type-h4">Shipping Address</h2>
+                <h2 className="type-h4">Delivery address</h2>
                 {addresses.length > 0 ? (
                   <Button
                     type="button"
@@ -204,16 +186,14 @@ export function CheckoutView({ user, cart, addresses }: CheckoutViewProps) {
                 {!showNewAddress && addresses.length > 0 ? (
                   <RadioGroup
                     value={selectedAddressId}
-                    onValueChange={(value) =>
-                      setSelectedAddressId(value ?? "")
-                    }
+                    onValueChange={(value) => setSelectedAddressId(value ?? "")}
                     className="gap-3"
                   >
                     {addresses.map((address) => (
                       <Label
                         key={address.id}
                         htmlFor={`address-${address.id}`}
-                        className="items-start rounded-xl border border-border p-4"
+                        className="items-start rounded-xl border border-border p-4 has-data-checked:border-primary has-data-checked:bg-honey"
                       >
                         <RadioGroupItem
                           id={`address-${address.id}`}
@@ -243,70 +223,90 @@ export function CheckoutView({ user, cart, addresses }: CheckoutViewProps) {
                     ))}
                   </RadioGroup>
                 ) : (
-                  <form action={handleCreateAddress} className="grid gap-5 sm:grid-cols-2">
+                  <form
+                    action={handleCreateAddress}
+                    className="grid gap-5 sm:grid-cols-2"
+                  >
                     <div className="space-y-2 sm:col-span-2">
                       <Label htmlFor="full-name">Full Name</Label>
                       <Input
                         id="full-name"
+                        autoComplete="name"
                         name="fullName"
                         required
                         defaultValue={user.name}
-                        className="h-10"
+                        className="h-12 rounded-xl bg-background px-4"
                       />
                     </div>
                     <div className="space-y-2 sm:col-span-2">
                       <Label htmlFor="phone">Phone</Label>
                       <Input
                         id="phone"
+                        autoComplete="tel"
                         name="phone"
                         required
                         defaultValue={user.phone ?? ""}
-                        className="h-10"
+                        className="h-12 rounded-xl bg-background px-4"
                       />
                     </div>
                     <div className="space-y-2 sm:col-span-2">
                       <Label htmlFor="address-line-1">Address Line 1</Label>
                       <Input
                         id="address-line-1"
+                        autoComplete="address-line1"
                         name="addressLine1"
                         required
-                        className="h-10"
+                        className="h-12 rounded-xl bg-background px-4"
                       />
                     </div>
                     <div className="space-y-2 sm:col-span-2">
                       <Label htmlFor="address-line-2">Address Line 2</Label>
                       <Input
                         id="address-line-2"
+                        autoComplete="address-line2"
                         name="addressLine2"
-                        className="h-10"
+                        className="h-12 rounded-xl bg-background px-4"
                       />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="city">City</Label>
-                      <Input id="city" name="city" required className="h-10" />
+                      <Input
+                        id="city"
+                        autoComplete="address-level2"
+                        name="city"
+                        required
+                        className="h-12 rounded-xl bg-background px-4"
+                      />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="state">State</Label>
                       <Input
                         id="state"
+                        autoComplete="address-level1"
                         name="state"
                         required
-                        className="h-10"
+                        className="h-12 rounded-xl bg-background px-4"
                       />
                     </div>
                     <div className="space-y-2 sm:max-w-xs">
                       <Label htmlFor="pincode">Pincode</Label>
                       <Input
                         id="pincode"
+                        autoComplete="postal-code"
                         name="pincode"
                         required
                         inputMode="numeric"
                         pattern="\d{6}"
-                        className="h-10"
+                        className="h-12 rounded-xl bg-background px-4"
                       />
                     </div>
                     <div className="sm:col-span-2">
-                      <Button type="submit" disabled={pending}>
+                      <Button
+                        type="submit"
+                        size="lg"
+                        className="h-12 px-7 text-base"
+                        disabled={pending}
+                      >
                         {pending ? "Saving..." : "Save address"}
                       </Button>
                     </div>
@@ -317,7 +317,7 @@ export function CheckoutView({ user, cart, addresses }: CheckoutViewProps) {
 
             <Card>
               <CardHeader>
-                <h2 className="type-h4">Payment Method</h2>
+                <h2 className="type-h4">Payment</h2>
               </CardHeader>
               <CardContent>
                 <RadioGroup
@@ -329,20 +329,20 @@ export function CheckoutView({ user, cart, addresses }: CheckoutViewProps) {
                 >
                   <Label
                     htmlFor="payment-cod"
-                    className="rounded-xl border border-border p-4"
+                    className="rounded-xl border border-border p-4 has-data-checked:border-primary has-data-checked:bg-honey"
                   >
                     <RadioGroupItem id="payment-cod" value="COD" />
-                    Cash on Delivery
+                    Cash on delivery
                   </Label>
                   <Label
                     htmlFor="payment-razorpay"
-                    className="rounded-xl border border-border p-4"
+                    className="rounded-xl border border-border p-4 has-data-checked:border-primary has-data-checked:bg-honey"
                   >
                     <RadioGroupItem id="payment-razorpay" value="RAZORPAY" />
                     <span>
-                      <span className="block">Pay Online</span>
+                      <span className="block">Pay online</span>
                       <span className="mt-1 block text-xs font-normal text-muted-foreground">
-                        UPI, cards, and netbanking via Razorpay
+                        UPI, cards and net banking with Razorpay
                       </span>
                     </span>
                   </Label>
@@ -354,7 +354,7 @@ export function CheckoutView({ user, cart, addresses }: CheckoutViewProps) {
           <aside className="lg:sticky lg:top-24" aria-label="Order summary">
             <Card>
               <CardHeader>
-                <h2 className="type-h4">Order Summary</h2>
+                <h2 className="type-h4">Your order</h2>
               </CardHeader>
 
               <CardContent className="space-y-6">
@@ -400,7 +400,7 @@ export function CheckoutView({ user, cart, addresses }: CheckoutViewProps) {
                     <span>{formatInr(cart.subtotal)}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Shipping</span>
+                    <span className="text-muted-foreground">Delivery</span>
                     <span>Free</span>
                   </div>
                   <Separator />
@@ -417,7 +417,7 @@ export function CheckoutView({ user, cart, addresses }: CheckoutViewProps) {
                 <Button
                   type="button"
                   size="lg"
-                  className="w-full"
+                  className="h-13 w-full text-base"
                   disabled={pending || cart.items.length === 0}
                   onClick={handlePlaceOrder}
                 >
@@ -427,26 +427,14 @@ export function CheckoutView({ user, cart, addresses }: CheckoutViewProps) {
                       : "Placing order..."
                     : paymentMethod === "RAZORPAY"
                       ? "Pay securely"
-                      : "Place Order"}
+                      : "Place order"}
                 </Button>
               </CardFooter>
             </Card>
 
-            <div className="mt-6 rounded-xl border border-border p-5">
-              <h2 className="font-semibold">Secure Checkout</h2>
-              <div className="mt-4 space-y-3 text-sm text-muted-foreground">
-                {[
-                  "100% Secure Payments",
-                  "SSL Protected",
-                  "Easy Returns",
-                ].map((item) => (
-                  <p key={item} className="flex items-center gap-2">
-                    <Check className="size-4" aria-hidden="true" />
-                    {item}
-                  </p>
-                ))}
-              </div>
-            </div>
+            <p className="mt-4 px-2 text-sm leading-6 text-foreground/75">
+              Unopened products can be returned within 7 days of delivery.
+            </p>
           </aside>
         </div>
       </div>

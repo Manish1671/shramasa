@@ -3,9 +3,10 @@ import type { Metadata } from "next";
 import { BestSellers } from "@/components/sections/BestSellers";
 import { Categories } from "@/components/sections/Categories";
 import { ConcernFinder } from "@/components/sections/ConcernFinder";
-import { FinalCta } from "@/components/sections/FinalCta";
 import { Hero } from "@/components/sections/Hero";
 import { RitualKits } from "@/components/sections/RitualKits";
+import { RoutineSection } from "@/components/sections/RoutineSection";
+import { ShopByIngredient } from "@/components/sections/ShopByIngredient";
 import { ShramasaFormula } from "@/components/sections/ShramasaFormula";
 import { TrustStrip } from "@/components/sections/TrustStrip";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -32,10 +33,11 @@ export default function Home() {
       <ConcernFinder />
       <BestSellers />
       <Categories />
+      <RoutineSection />
       <RitualKits />
       <TrustStrip />
+      <ShopByIngredient />
       <ShramasaFormula />
-      <FinalCta />
     </main>
   );
 }

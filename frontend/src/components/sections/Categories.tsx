@@ -76,13 +76,13 @@ export function Categories() {
           ))}
         </div>
 
-        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-0 text-sm">
           <span className="text-muted-foreground">More to help with</span>
           {OTHER_CONCERNS.map((concern) => (
             <Link
               key={concern.slug}
               href={shopConcernHref(concern.slug)}
-              className="py-1 underline decoration-foreground/30 underline-offset-4 transition-colors duration-300 hover:decoration-foreground"
+              className="py-2.5 underline decoration-foreground/30 underline-offset-4 transition-colors duration-300 hover:decoration-foreground"
             >
               {concern.name}
             </Link>

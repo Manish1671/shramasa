@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { ContactForm } from "@/components/contact/ContactForm";
 
@@ -8,41 +9,36 @@ export const metadata: Metadata = {
     "Contact Shramasa for product questions, order support, or partnership enquiries.",
 };
 
+const QUICK_ANSWERS = [
+  ["/orders", "Check your order status"],
+  ["/care#shipping", "Delivery"],
+  ["/care#returns", "Returns"],
+  ["/care#faq", "Common questions"],
+] as const;
+
 export default function ContactPage() {
   return (
-    <main className="px-6 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
-      <div className="mx-auto max-w-[80rem]">
-        <div className="max-w-2xl border-b border-border pb-12">
-          <p className="eyebrow">Contact</p>
-          <h1 className="type-h2 mt-4 text-balance">
-            We would love to hear from you
-          </h1>
-          <p className="type-body mt-6">
-            Reach out for product guidance, order help, or brand collaborations
-            using the form. We will respond as soon as we can.
+    <main className="px-6 py-8 sm:px-8 sm:py-12 lg:px-10">
+      <div className="mx-auto grid max-w-[80rem] items-start gap-5 lg:grid-cols-[1fr_1.2fr] lg:gap-10">
+        <div className="rounded-3xl bg-honey px-6 py-7 sm:px-10 sm:py-10">
+          <h1 className="type-h2 text-balance">Write to us</h1>
+          <p className="mt-3 text-base leading-7 text-foreground/80">
+            Ask about a product, an order or working with us. We aim to reply by
+            email within 1–2 business days.
           </p>
+          <p className="mt-6 font-medium">You may find it faster here</p>
+          <ul className="mt-2">
+            {QUICK_ANSWERS.map(([href, label]) => (
+              <li key={href}>
+                <Link href={href} className="link-quiet py-2">
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <div className="mt-14 grid items-start gap-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
-          <aside className="space-y-9 border-t border-border pt-8">
-            <div>
-              <h2 className="eyebrow">How to reach us</h2>
-              <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                Use the contact form for product questions, order support, or
-                partnership enquiries. Messages reach the Shramasa team
-                directly.
-              </p>
-            </div>
-            <div>
-              <h2 className="eyebrow">Response time</h2>
-              <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                We aim to reply within 1–2 business days.
-              </p>
-            </div>
-          </aside>
-
-          <ContactForm />
-        </div>
+        <ContactForm />
       </div>
     </main>
   );

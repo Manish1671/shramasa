@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -5,6 +6,8 @@ import { CheckoutView } from "@/components/commerce/CheckoutView";
 import { buttonVariants } from "@/components/ui/button";
 import { ApiError, apiFetch, getCurrentUser } from "@/lib/api";
 import type { Address, Cart } from "@/lib/types";
+
+export const metadata: Metadata = { title: "Checkout" };
 
 export default async function CheckoutPage() {
   const user = await getCurrentUser();
@@ -39,9 +42,7 @@ export default async function CheckoutPage() {
     return (
       <main className="flex flex-1 items-center justify-center px-6 py-24">
         <div className="mx-auto max-w-md text-center">
-          <h1 className="type-h3">
-            Checkout unavailable
-          </h1>
+          <h1 className="type-h3">Checkout unavailable</h1>
           <p className="mt-4 text-muted-foreground">
             {errorMessage ?? "Unable to load checkout right now."}
           </p>
