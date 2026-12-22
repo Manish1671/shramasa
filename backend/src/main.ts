@@ -2,9 +2,9 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { Pool } from 'pg';
 import { AppModule } from './app.module';
 import { assertProductionConfig, getCorsOrigins } from './config/production';
+import { WakingPool } from './prisma/waking-pool';
 
 function runCommand(command: string, args: string[]): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -31,13 +31,23 @@ function runMigrations(): Promise<void> {
   return runCommand(process.execPath, [prismaCli, 'migrate', 'deploy']);
 }
 
+/** The migration tool does not wait for a sleeping database, so wake it first. */
+async function wakeDatabase(): Promise<void> {
+  const pool = new WakingPool({ connectionString: process.env.DATABASE_URL });
+  try {
+    await pool.query('SELECT 1');
+  } finally {
+    await pool.end();
+  }
+}
+
 async function countProducts(): Promise<number> {
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) {
     return 0;
   }
 
-  const pool = new Pool({ connectionString: databaseUrl });
+  const pool = new WakingPool({ connectionString: databaseUrl });
   try {
     const result = await pool.query<{ c: number }>('SELECT COUNT(*)::int AS c FROM "Product"');
     return result.rows[0]?.c ?? 0;
@@ -90,6 +100,7 @@ async function bootstrap() {
   console.log(`API listening on 0.0.0.0:${port}`);
 
   try {
+    await wakeDatabase();
     await runMigrations();
     console.log('Prisma migrations applied');
     await seedCatalogIfEmpty();
