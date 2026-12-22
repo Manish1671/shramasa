@@ -2,6 +2,7 @@ import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../../generated/prisma/client';
+import { WakingPool } from './waking-pool';
 
 @Injectable()
 export class PrismaService
@@ -12,7 +13,9 @@ export class PrismaService
     const connectionString = configService.getOrThrow<string>('DATABASE_URL');
 
     super({
-      adapter: new PrismaPg({ connectionString }),
+      adapter: new PrismaPg(new WakingPool({ connectionString }), {
+        disposeExternalPool: true,
+      }),
     });
   }
 
