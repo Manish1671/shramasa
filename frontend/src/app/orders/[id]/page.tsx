@@ -69,7 +69,7 @@ export default async function OrderDetailsPage({
   return (
     <main className="px-6 py-16 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-4xl">
-        <p className="text-sm font-medium uppercase tracking-widest text-muted-foreground">
+        <p className="text-sm font-medium text-muted-foreground">
           Order details
         </p>
         <h1 className="type-h2 mt-3">

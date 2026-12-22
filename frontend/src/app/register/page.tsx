@@ -29,7 +29,7 @@ function RegisterForm() {
   return (
     <Card className="w-full max-w-lg">
       <CardHeader className="text-center">
-        <p className="text-sm font-medium uppercase tracking-widest text-muted-foreground">
+        <p className="text-sm font-medium text-muted-foreground">
           Shramasa
         </p>
         <h1 className="type-h3 mt-3">

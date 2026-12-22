@@ -7,7 +7,7 @@ type SectionProps = {
   id?: string;
   className?: string;
   /** Visual register. Adjacent homepage sections should not share a tone. */
-  tone?: "paper" | "stone" | "forest";
+  tone?: "paper" | "stone" | "honey" | "forest";
   space?: "default" | "compact";
   borderTop?: boolean;
   borderBottom?: boolean;
@@ -33,8 +33,9 @@ export function Section({
         space === "compact" ? "py-12 sm:py-14" : "py-16 sm:py-20 lg:py-24",
         tone === "paper" && "bg-background",
         tone === "stone" && "bg-secondary",
+        tone === "honey" && "bg-honey [&_.eyebrow]:text-foreground/75 [&_.type-body]:text-foreground/80",
         tone === "forest" &&
-          "bg-primary text-primary-foreground [&_.eyebrow]:text-primary-foreground/55 [&_.type-body]:text-primary-foreground/72 [&_.link-quiet]:text-primary-foreground/80 [&_.link-quiet]:hover:text-primary-foreground",
+          "bg-primary text-primary-foreground [&_.eyebrow]:text-primary-foreground/70 [&_.type-body]:text-primary-foreground/72 [&_.link-quiet]:text-primary-foreground/80 [&_.link-quiet]:hover:text-primary-foreground",
         borderTop && "border-t border-border",
         borderBottom && "border-b border-border",
         className,
@@ -76,7 +77,7 @@ export function SectionHeader({
         centered
           ? "items-center text-center"
           : action
-            ? "sm:flex-row sm:items-end sm:justify-between"
+            ? "flex-row items-end justify-between gap-4"
             : null,
         className,
       )}
@@ -85,17 +86,17 @@ export function SectionHeader({
         {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
         <Heading
           id={titleId}
-          className={cn("type-h2 text-balance", eyebrow ? "mt-4" : null)}
+          className={cn("type-h2 text-balance", eyebrow ? "mt-2" : null)}
         >
           {title}
         </Heading>
         {description ? (
-          <p className={cn("type-body mt-5", centered && "mx-auto max-w-md")}>
+          <p className={cn("type-body mt-3", centered && "mx-auto max-w-md")}>
             {description}
           </p>
         ) : null}
       </div>
-      {action ? <div className="shrink-0">{action}</div> : null}
+      {action ? <div className="shrink-0 pb-1">{action}</div> : null}
     </div>
   );
 }

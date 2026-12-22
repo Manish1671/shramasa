@@ -36,7 +36,7 @@ export default async function ForgotPasswordPage() {
     <main className="flex flex-1 items-center justify-center px-6 py-16 sm:py-24">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <p className="text-sm font-medium uppercase tracking-widest text-muted-foreground">
+          <p className="text-sm font-medium text-muted-foreground">
             Shramasa
           </p>
           <h1 className="type-h3 mt-3">Forgot password?</h1>

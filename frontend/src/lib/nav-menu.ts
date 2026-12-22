@@ -3,7 +3,6 @@ import {
   shopCategoryHref,
   shopConcernHref,
 } from "@/lib/concerns";
-import { productImagePath } from "@/lib/product-image";
 
 export type MegaLink = {
   href: string;
@@ -17,7 +16,6 @@ export type MegaColumn = {
 
 export type MegaFeatured = {
   href: string;
-  image: string;
   eyebrow: string;
   title: string;
 };
@@ -64,14 +62,13 @@ export const NAV_ITEMS: NavItem[] = [
             { href: shopCategoryHref("hair-care"), label: "Hair care" },
             { href: shopCategoryHref("body-care"), label: "Body care" },
             { href: shopCategoryHref("lip-fragrance"), label: "Lip & fragrance" },
-            { href: shopCategoryHref("ritual-kits"), label: "Ritual kits" },
+            { href: shopCategoryHref("ritual-kits"), label: "Kits" },
           ],
         },
       ],
       featured: {
         href: "/shop/glow-ritual-kit",
-        image: productImagePath("glow-ritual-kit"),
-        eyebrow: "Featured ritual",
+        eyebrow: "Featured kit",
         title: "Glow Ritual Kit",
       },
     },
@@ -83,7 +80,7 @@ export const NAV_ITEMS: NavItem[] = [
   },
   {
     id: "face",
-    label: "Face Care",
+    label: "Face",
     href: shopCategoryHref("face-care"),
     mega: {
       columns: [
@@ -92,7 +89,7 @@ export const NAV_ITEMS: NavItem[] = [
           links: concernLinks("face"),
         },
         {
-          title: "The ritual",
+          title: "Your routine",
           links: [
             { href: "/shop/gentle-gel-cleanser", label: "Cleanse" },
             { href: "/shop/hydrating-toner", label: "Tone" },
@@ -116,15 +113,14 @@ export const NAV_ITEMS: NavItem[] = [
       ],
       featured: {
         href: "/shop/vitamin-c-serum",
-        image: productImagePath("vitamin-c-serum"),
-        eyebrow: "Most requested",
+        eyebrow: "Popular",
         title: "Vitamin C Serum",
       },
     },
   },
   {
     id: "hair",
-    label: "Hair Care",
+    label: "Hair",
     href: shopCategoryHref("hair-care"),
     mega: {
       columns: [
@@ -133,7 +129,7 @@ export const NAV_ITEMS: NavItem[] = [
           links: concernLinks("hair"),
         },
         {
-          title: "The ritual",
+          title: "Your routine",
           links: [
             { href: "/shop/strengthening-shampoo", label: "Shampoo" },
             { href: "/shop/nourishing-conditioner", label: "Conditioner" },
@@ -146,7 +142,6 @@ export const NAV_ITEMS: NavItem[] = [
       ],
       featured: {
         href: "/shop/nourishing-hair-oil",
-        image: productImagePath("nourishing-hair-oil"),
         eyebrow: "Hair essential",
         title: "Nourishing Hair Oil",
       },
@@ -154,7 +149,7 @@ export const NAV_ITEMS: NavItem[] = [
   },
   {
     id: "body",
-    label: "Body Care",
+    label: "Body",
     href: shopCategoryHref("body-care"),
     mega: {
       columns: [
@@ -187,7 +182,6 @@ export const NAV_ITEMS: NavItem[] = [
       ],
       featured: {
         href: "/shop/whipped-body-cream",
-        image: productImagePath("whipped-body-cream"),
         eyebrow: "Body essential",
         title: "Whipped Body Cream",
       },
@@ -195,12 +189,12 @@ export const NAV_ITEMS: NavItem[] = [
   },
   {
     id: "rituals",
-    label: "Rituals",
+    label: "Kits",
     href: shopCategoryHref("ritual-kits"),
     mega: {
       columns: [
         {
-          title: "Ritual kits",
+          title: "Kits",
           links: [
             { href: "/shop/glow-ritual-kit", label: "Glow Ritual Kit" },
             { href: "/shop/barrier-repair-kit", label: "Barrier Repair Kit" },
@@ -217,7 +211,6 @@ export const NAV_ITEMS: NavItem[] = [
       ],
       featured: {
         href: "/shop/glow-ritual-kit",
-        image: productImagePath("glow-ritual-kit"),
         eyebrow: "Start here",
         title: "Glow Ritual Kit",
       },

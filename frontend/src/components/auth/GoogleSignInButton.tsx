@@ -169,7 +169,7 @@ export function GoogleSignInButton({
     <div className="space-y-3">
       <div className="relative flex items-center gap-3">
         <div className="h-px flex-1 bg-border" />
-        <span className="text-xs tracking-[0.14em] text-muted-foreground uppercase">
+        <span className="text-sm text-muted-foreground">
           Or
         </span>
         <div className="h-px flex-1 bg-border" />

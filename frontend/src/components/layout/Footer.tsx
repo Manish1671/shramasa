@@ -5,7 +5,7 @@ const SHOP_LINKS = [
   ["/shop?category=face-care", "Face Care"],
   ["/shop?category=hair-care", "Hair Care"],
   ["/shop?category=body-care", "Body Care"],
-  ["/shop?category=ritual-kits", "Rituals"],
+  ["/shop?category=ritual-kits", "Kits"],
 ] as const;
 
 const ABOUT_LINKS = [
@@ -30,7 +30,7 @@ function FooterNav({
 }) {
   return (
     <nav aria-label={label}>
-      <h2 className="text-[0.66rem] font-medium tracking-[0.2em] text-primary-foreground/50 uppercase">
+      <h2 className="text-base font-medium text-primary-foreground">
         {label}
       </h2>
       <ul className="mt-6 space-y-3.5 text-sm text-primary-foreground/70">
@@ -62,8 +62,7 @@ export function Footer() {
               Shramasa
             </Link>
             <p className="mt-6 max-w-xs text-sm leading-7 text-primary-foreground/68">
-              Thoughtful skincare and haircare for calm, confident everyday
-              rituals.
+              Skin, hair and body care for every day.
             </p>
           </div>
 
@@ -73,12 +72,12 @@ export function Footer() {
         </div>
 
         <div className="mt-16 flex flex-col gap-4 border-t border-primary-foreground/12 pt-8 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[0.8rem] text-primary-foreground/45">
+          <p className="text-[0.8rem] text-primary-foreground/65">
             © 2026 Shramasa. All rights reserved.
           </p>
           <nav
             aria-label="Legal"
-            className="flex flex-wrap gap-x-6 gap-y-2 text-[0.8rem] text-primary-foreground/55"
+            className="flex flex-wrap gap-x-6 gap-y-2 text-[0.8rem] text-primary-foreground/70"
           >
             <Link
               href="/privacy"

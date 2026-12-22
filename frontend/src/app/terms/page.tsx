@@ -54,8 +54,7 @@ export default function TermsPage() {
           <p className="eyebrow">Legal</p>
           <h1 className="type-h2 mt-4 text-balance">Terms of Use</h1>
           <p className="type-body mt-6">
-            Last updated 20 August 2026. Have these terms reviewed before you
-            take live payments.
+            Last updated 20 August 2026.
           </p>
         </div>
 

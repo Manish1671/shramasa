@@ -1,53 +1,52 @@
-import { StoreImage } from "@/components/commerce/StoreImage";
+import Image from "next/image";
+
 import { Section } from "@/components/layout/Section";
-import { productImageSize } from "@/lib/product-image";
 
 const pillars = [
   {
-    title: "Thoughtful ingredients",
-    body: "Actives chosen for purpose, bases chosen for comfort — never clutter for a longer label.",
+    title: "Ingredients with a job",
+    body: "Every product is built around a few key ingredients, each chosen for what it does.",
   },
   {
-    title: "Everyday rituals",
-    body: "Formulas made for consistency: simple steps you will keep, morning and night.",
+    title: "Easy to keep up",
+    body: "Simple steps for morning and night, so your routine is easy to stick to.",
   },
   {
-    title: "Sensory calm",
-    body: "Textures and finishes designed to feel quietly luxurious in the hand and on the skin.",
+    title: "Comfortable to use",
+    body: "Light, comfortable textures that suit everyday wear.",
   },
 ];
 
-const formulaImage = productImageSize("ceramide-moisturizer");
-
 export function ShramasaFormula() {
   return (
-    <Section tone="stone">
-      <div className="reveal grid items-start gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
-        <StoreImage
-          src="/products/ceramide-moisturizer.png"
-          alt=""
-          width={formulaImage.width}
-          height={formulaImage.height}
-          sizes="(min-width: 1024px) 420px, 70vw"
-          className="mx-auto h-auto max-h-[32rem] w-auto max-w-full object-contain object-center lg:mx-0 lg:max-h-[40rem]"
-          style={{ width: "auto", height: "auto", maxWidth: "100%" }}
-        />
+    <Section>
+      <div className="rise grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
+        <div className="product-frame-arch relative mx-auto aspect-[4/5] w-full max-w-[30rem] overflow-hidden bg-secondary">
+          <Image
+            src="/concerns/sun-protection.jpg"
+            alt=""
+            fill
+            quality={90}
+            sizes="(min-width: 1024px) 45vw, 90vw"
+            className="object-cover object-center"
+          />
+        </div>
 
         <div>
-          <p className="eyebrow">Why Shramasa</p>
-          <h2 className="type-h2 mt-4 text-balance">The Shramasa formula</h2>
+          <h2 className="type-h2 text-balance">Good care, kept simple</h2>
           <p className="type-body mt-5 max-w-xl">
-            Effective care does not need to feel aggressive. Each product is
-            designed around a clear purpose and a finish that feels composed from
-            the first use.
+            Skincare does not need to feel harsh to be useful. Each product has
+            one clear purpose and is made for everyday use.
           </p>
 
-          <div className="mt-12 border-t border-border">
+          <div className="mt-8 border-t border-border">
             {pillars.map((pillar) => (
-              <article key={pillar.title} className="border-b border-border py-8">
+              <article
+                key={pillar.title}
+                className="border-b border-border py-5"
+              >
                 <h3 className="type-h3">{pillar.title}</h3>
-                <div className="editorial-rule mt-4" />
-                <p className="mt-4 max-w-lg text-sm leading-7 text-muted-foreground sm:text-[0.95rem] sm:leading-8">
+                <p className="mt-2 max-w-lg text-[0.95rem] leading-7 text-muted-foreground">
                   {pillar.body}
                 </p>
               </article>

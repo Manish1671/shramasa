@@ -2,37 +2,16 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { SlidersHorizontal } from "lucide-react";
 
 import { ProductCard } from "@/components/commerce/ProductCard";
+import { CATEGORY_COPY, categoryTint } from "@/lib/categories";
 import {
   getConcernBySlug,
   getProductSlugsForConcern,
 } from "@/lib/concerns";
 import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-const CATEGORY_COPY: Record<string, { title: string; description: string }> = {
-  "face-care": {
-    title: "Face Care",
-    description: "Rituals for a calmer, clearer complexion.",
-  },
-  "hair-care": {
-    title: "Hair Care",
-    description: "Botanical care for strength, softness, and shine.",
-  },
-  "body-care": {
-    title: "Body Care",
-    description: "Daily comfort from shower to evening.",
-  },
-  "ritual-kits": {
-    title: "Rituals",
-    description: "Complete, considered sets for simple routines.",
-  },
-  "lip-fragrance": {
-    title: "Lip & Fragrance",
-    description: "Small luxuries for lips and scent.",
-  },
-};
 
 function filterClass(active: boolean) {
   return cn(
@@ -69,6 +48,8 @@ export function ShopCatalog({ products, wishlistIds }: ShopCatalogProps) {
   const [search, setSearch] = useState(queryParam);
   const [availability, setAvailability] = useState<"all" | "in" | "out">("all");
   const [sort, setSort] = useState("newest");
+  // Phones and tablets only; the sidebar is always open on desktop.
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   useEffect(() => {
     setSearch(queryParam);
@@ -167,6 +148,7 @@ export function ShopCatalog({ products, wishlistIds }: ShopCatalogProps) {
   }
 
   function selectCategory(nextCategory: string) {
+    setFiltersOpen(false);
     // Selecting a category (or All) always clears concern.
     replaceShopQuery({
       category: nextCategory || undefined,
@@ -177,48 +159,72 @@ export function ShopCatalog({ products, wishlistIds }: ShopCatalogProps) {
     replaceShopQuery({});
   }
 
+  const activeFilterCount =
+    (category || concern ? 1 : 0) +
+    (search.trim() ? 1 : 0) +
+    (availability !== "all" ? 1 : 0);
+
   const collectionCopy = category ? CATEGORY_COPY[category] : undefined;
 
   return (
     <div>
-      <header className="max-w-2xl pb-12 sm:pb-16">
+      <header
+        className={cn(
+          "rounded-3xl px-6 py-6 sm:px-10 sm:py-12",
+          categoryTint(category),
+          "[&>*]:max-w-2xl [&_.type-body]:text-foreground/80",
+        )}
+      >
         {activeConcern ? (
           <>
-            <p className="eyebrow">Concern</p>
-            <h1 className="type-h2 mt-4">{activeConcern.name}</h1>
-            <p className="type-body mt-5">{activeConcern.description}</p>
+            <h1 className="type-h2">{activeConcern.name}</h1>
+            <p className="type-body mt-2 sm:mt-3">{activeConcern.description}</p>
             <button
               type="button"
               onClick={clearConcern}
-              className="mt-6 text-sm underline decoration-foreground/30 underline-offset-4 transition-opacity duration-300 hover:opacity-70"
+              className="mt-4 text-sm underline decoration-foreground/30 underline-offset-4 transition-opacity duration-300 hover:opacity-70"
             >
               View all products
             </button>
           </>
         ) : collectionCopy ? (
           <>
-            <p className="eyebrow">Collection</p>
-            <h1 className="type-h2 mt-4">{collectionCopy.title}</h1>
-            <p className="type-body mt-5">{collectionCopy.description}</p>
+            <h1 className="type-h2">{collectionCopy.title}</h1>
+            <p className="type-body mt-2 sm:mt-3">{collectionCopy.description}</p>
           </>
         ) : (
           <>
-            <p className="eyebrow">Collection</p>
-            <h1 className="type-h2 mt-4">
-              {search.trim() ? "Search" : "The Collection"}
+            <h1 className="type-h2">
+              {search.trim() ? "Search" : "All products"}
             </h1>
-            <p className="type-body mt-5">
+            <p className="type-body mt-2 sm:mt-3">
               {search.trim()
                 ? `${filtered.length} ${filtered.length === 1 ? "result" : "results"} for “${search.trim()}”`
-                : "Thoughtful skincare, haircare, and body essentials — edited for calm rituals."}
+                : "Skin, hair and body care for every day."}
             </p>
           </>
         )}
       </header>
 
-      <div className="grid gap-10 border-t border-border pt-10 lg:grid-cols-[13rem_1fr] lg:gap-16 lg:pt-12">
+      <div className="grid gap-8 pt-4 sm:pt-10 lg:grid-cols-[13rem_1fr] lg:gap-16 lg:pt-12">
+      <button
+        type="button"
+        aria-expanded={filtersOpen}
+        aria-controls="shop-filters"
+        onClick={() => setFiltersOpen((value) => !value)}
+        className="flex h-11 items-center justify-center gap-2.5 rounded-full border border-foreground/25 text-sm transition-colors duration-300 hover:bg-secondary lg:hidden"
+      >
+        <SlidersHorizontal className="size-4" aria-hidden="true" />
+        {filtersOpen ? "Hide filters" : "Filter"}
+        {activeFilterCount > 0 ? ` (${activeFilterCount})` : null}
+      </button>
+
       <aside
-        className="h-fit lg:sticky lg:top-28"
+        id="shop-filters"
+        className={cn(
+          "h-fit lg:sticky lg:top-28 lg:block",
+          !filtersOpen && "hidden",
+        )}
         aria-label="Product filters"
       >
         <div>
@@ -229,7 +235,7 @@ export function ShopCatalog({ products, wishlistIds }: ShopCatalogProps) {
             id="shop-search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Find a ritual…"
+            placeholder="Search products"
             className="mt-3 h-10 w-full border-b border-border bg-transparent text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-foreground"
           />
         </div>
@@ -269,7 +275,7 @@ export function ShopCatalog({ products, wishlistIds }: ShopCatalogProps) {
           </div>
         </fieldset>
 
-        <fieldset className="mt-10 border-t border-border pt-8">
+        <fieldset className="mt-10">
           <legend className="eyebrow">Availability</legend>
           <div className="mt-4 space-y-2.5">
             {(
@@ -298,7 +304,7 @@ export function ShopCatalog({ products, wishlistIds }: ShopCatalogProps) {
       </aside>
 
       <section aria-label="Products">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+        <div className="mb-6 flex flex-wrap items-center sm:mb-10 sm:items-end justify-between gap-4">
           <p className="text-sm text-muted-foreground">
             {filtered.length}{" "}
             {filtered.length === 1 ? "product" : "products"}
@@ -308,7 +314,7 @@ export function ShopCatalog({ products, wishlistIds }: ShopCatalogProps) {
             <select
               value={sort}
               onChange={(event) => setSort(event.target.value)}
-              className="h-9 border border-border bg-transparent px-3 text-sm outline-none transition-colors focus-visible:border-foreground"
+              className="h-10 rounded-full border border-foreground/25 bg-transparent px-3 text-sm outline-none transition-colors focus-visible:border-foreground"
             >
               <option value="newest">Newest</option>
               <option value="name">Name</option>
@@ -319,7 +325,7 @@ export function ShopCatalog({ products, wishlistIds }: ShopCatalogProps) {
         </div>
 
         {filtered.length === 0 ? (
-          <div className="border border-dashed border-border px-6 py-24 text-center">
+          <div className="rounded-3xl border border-dashed border-border px-6 py-24 text-center">
             <h2 className="type-h3">No products found</h2>
             <p className="mt-3 text-sm text-muted-foreground">
               Try another search or clear your filters.
@@ -328,14 +334,14 @@ export function ShopCatalog({ products, wishlistIds }: ShopCatalogProps) {
               <button
                 type="button"
                 onClick={clearConcern}
-                className="mt-6 text-sm underline decoration-foreground/30 underline-offset-4 transition-opacity duration-300 hover:opacity-70"
+                className="mt-4 text-sm underline decoration-foreground/30 underline-offset-4 transition-opacity duration-300 hover:opacity-70"
               >
                 Clear concern
               </button>
             ) : null}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-8 xl:grid-cols-3">
             {filtered.map((product) => (
               <ProductCard
                 key={product.id}

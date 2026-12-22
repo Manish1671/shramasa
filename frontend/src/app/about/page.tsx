@@ -21,7 +21,7 @@ const PILLARS: { id?: string; title: string; body: string }[] = [
     body: "From niacinamide and vitamin C to restorative oils and modern UV filters, we choose ingredients for what they do — and leave out what does not belong.",
   },
   {
-    title: "Premium positioning",
+    title: "Everyday quality",
     body: "Shramasa is not about excess. It is about elevated everyday care: considered packaging, clear information, and a shopping experience that feels calm and trustworthy.",
   },
   {
@@ -64,7 +64,7 @@ export default function AboutPage() {
 
         <div className="mx-auto mt-20 max-w-2xl text-center">
           <p className="eyebrow">Begin</p>
-          <h2 className="type-h2 mt-4">Begin your ritual</h2>
+          <h2 className="type-h2 mt-4">Start your routine</h2>
           <p className="type-body mt-5">
             Explore the collection or reach out with a question.
           </p>
@@ -73,7 +73,7 @@ export default function AboutPage() {
               href="/shop"
               className={cn(
                 buttonVariants({ size: "lg" }),
-                "h-12 px-9 text-[0.68rem] tracking-[0.18em] uppercase",
+                "h-12 px-9 text-base",
               )}
             >
               Shop now
@@ -82,7 +82,7 @@ export default function AboutPage() {
               href="/contact"
               className={cn(
                 buttonVariants({ variant: "outline", size: "lg" }),
-                "h-12 border-border px-9 text-[0.68rem] tracking-[0.18em] uppercase",
+                "h-12 border-border px-9 text-base",
               )}
             >
               Contact us

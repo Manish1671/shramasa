@@ -1,97 +1,131 @@
+import Image from "next/image";
 import Link from "next/link";
 
-import { ProductThumb } from "@/components/commerce/ProductThumb";
-import { StoreImage } from "@/components/commerce/StoreImage";
+import { ProductPhotoFrame } from "@/components/commerce/ProductPhotoFrame";
 import { QuietLink } from "@/components/layout/QuietLink";
 import { Section, SectionHeader } from "@/components/layout/Section";
-import { productImageSize } from "@/lib/product-image";
+import { buttonVariants } from "@/components/ui/button";
+import { getCatalogForDisplay } from "@/lib/catalog";
+import { formatInr } from "@/lib/format";
+import type { Product } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 const kits = [
   {
     name: "Glow Ritual Kit",
     slug: "glow-ritual-kit",
-    copy: "Vitamin C Serum, Hydrating Gel Cream, and SPF 50 — a daytime radiance set.",
+    copy: "Vitamin C Serum, Hydrating Gel Cream and SPF 50 Sunscreen for daytime glow.",
     image: "/products/glow-ritual-kit.png",
   },
   {
     name: "Hair Repair Ritual Kit",
     slug: "hair-repair-ritual-kit",
-    copy: "Wash, condition, mask, and oil — strength and softness in one cupboard.",
+    copy: "Shampoo, conditioner, mask and oil for softer, stronger-feeling hair.",
     image: "/products/hair-repair-ritual-kit.png",
   },
   {
     name: "Barrier Repair Kit",
     slug: "barrier-repair-kit",
-    copy: "Gentle cleanse, hyaluronic hydration, ceramide seal for comfort.",
+    copy: "Gentle cleanser, hydrating serum and ceramide cream for dry skin.",
     image: "/products/barrier-repair-kit.png",
   },
   {
     name: "Everyday Body Ritual Kit",
     slug: "everyday-body-ritual-kit",
-    copy: "Wash, polish, and moisturize — soft skin from shower to evening.",
+    copy: "Body wash, scrub and lotion for soft, smooth skin.",
     image: "/products/everyday-body-ritual-kit.png",
   },
 ];
 
-export function RitualKits() {
+function priceLine(product: Product | undefined) {
+  if (!product) return null;
+  const saving = Number(product.compareAtPrice ?? 0) - Number(product.price);
+  return saving > 0
+    ? `${formatInr(product.price)}, save ${formatInr(saving)}`
+    : formatInr(product.price);
+}
+
+export async function RitualKits() {
   const [featured, ...rest] = kits;
-  const featuredSize = productImageSize(featured.slug);
+  let products: Product[] = [];
+
+  try {
+    products = await getCatalogForDisplay();
+  } catch (error) {
+    // The kits still link to their pages, just without a price.
+    console.error("Kit prices could not load", error);
+  }
+
+  const price = (slug: string) =>
+    priceLine(products.find((product) => product.slug === slug));
 
   return (
-    <Section tone="stone">
-      <div className="reveal">
+    <Section className="pt-0 sm:pt-0 lg:pt-0">
+      <div className="rise">
+        <div className="grid overflow-hidden rounded-[2rem] bg-primary text-primary-foreground lg:grid-cols-[1fr_1.25fr]">
+          <div className="order-2 self-center px-6 py-8 sm:p-12">
+            <h2 className="type-h2 text-balance">Glow, in three steps</h2>
+            <p className="mt-4 max-w-md text-base leading-[1.6] text-primary-foreground/85 lg:text-lg">
+              Vitamin C Serum, Hydrating Gel Cream and SPF 50 Sunscreen in one
+              set.
+            </p>
+            {price(featured.slug) ? (
+              <p className="mt-3 text-lg font-medium">{price(featured.slug)}</p>
+            ) : null}
+            <Link
+              href={`/shop/${featured.slug}`}
+              className={cn(
+                buttonVariants({ size: "lg" }),
+                "mt-7 h-12 bg-apricot px-7 text-base text-primary hover:bg-honey lg:h-14 lg:px-9",
+              )}
+            >
+              Shop the Glow Kit
+            </Link>
+          </div>
+          <div className="relative aspect-[3/2] overflow-hidden lg:order-3">
+            <Image
+              src={featured.image}
+              alt={featured.name}
+              fill
+              quality={90}
+              sizes="(min-width: 1024px) 44rem, 95vw"
+              className="object-cover"
+            />
+          </div>
+        </div>
+
         <SectionHeader
-          eyebrow="Complete sets"
-          title="Rituals, considered together."
-          description="Thoughtfully paired essentials for simple, intentional routines."
+          className="mt-14 lg:mt-20"
+          title="More kits"
           action={
             <QuietLink href="/shop?category=ritual-kits">
-              Shop ritual kits
+              Shop all kits
             </QuietLink>
           }
         />
-
-        <div className="mt-14 grid items-start gap-10 lg:mt-16 lg:grid-cols-[1.35fr_1fr] lg:gap-16">
-          <Link
-            href={`/shop/${featured.slug}`}
-            className="group block outline-none focus-visible:ring-2 focus-visible:ring-ring/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          >
-            <StoreImage
-              src={featured.image}
-              alt={featured.name}
-              width={featuredSize.width}
-              height={featuredSize.height}
-              sizes="(min-width: 1024px) 45vw, 90vw"
-              className="h-auto w-full object-contain object-center"
-            />
-            <p className="eyebrow mt-6">Featured</p>
-            <h3 className="type-h3 mt-3">{featured.name}</h3>
-            <p className="mt-3 max-w-md text-sm leading-7 text-muted-foreground">
-              {featured.copy}
-            </p>
-          </Link>
-
-          <ul className="flex flex-col divide-y divide-border border-y border-border">
-            {rest.map((kit) => (
-              <li key={kit.slug}>
-                <Link
-                  href={`/shop/${kit.slug}`}
-                  className="group grid grid-cols-[5.5rem_1fr] items-center gap-6 py-7 outline-none focus-visible:ring-2 focus-visible:ring-ring/35 sm:grid-cols-[6.5rem_1fr] sm:py-8"
-                >
-                  <div className="w-[5.5rem] sm:w-[6.5rem]">
-                    <ProductThumb slug={kit.slug} alt="" />
-                  </div>
-                  <div>
-                    <h3 className="type-h4">{kit.name}</h3>
-                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                      {kit.copy}
+        <ul className="mt-7 grid gap-4 lg:mt-10 lg:grid-cols-3 lg:gap-6">
+          {rest.map((kit) => (
+            <li key={kit.slug}>
+              <Link
+                href={`/shop/${kit.slug}`}
+                className="group grid h-full grid-cols-[6.5rem_1fr] items-center gap-5 rounded-3xl bg-secondary p-4 transition-colors duration-300 outline-none hover:bg-clay focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[8rem_1fr]"
+              >
+                <ProductPhotoFrame src={kit.image} alt="" slug={kit.slug} />
+                <div>
+                  <h3 className="type-h4">{kit.name}</h3>
+                  <p className="mt-1.5 text-sm leading-5 text-foreground/75">
+                    {kit.copy}
+                  </p>
+                  {price(kit.slug) ? (
+                    <p className="mt-2.5 text-sm font-medium">
+                      {price(kit.slug)}
                     </p>
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+                  ) : null}
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </Section>
   );

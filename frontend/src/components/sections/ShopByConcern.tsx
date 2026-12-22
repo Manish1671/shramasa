@@ -3,18 +3,26 @@ import Link from "next/link";
 import { StoreImage } from "@/components/commerce/StoreImage";
 import { Section, SectionHeader } from "@/components/layout/Section";
 import {
-  CONCERN_GROUPS,
   CONCERNS,
   concernPhotoPath,
   shopConcernHref,
   type Concern,
-  type ConcernGroup,
 } from "@/lib/concerns";
-import { cn } from "@/lib/utils";
 
-function concernsForGroup(group: ConcernGroup) {
-  return CONCERNS.filter((concern) => concern.group === group);
-}
+/** Two even rows of tiles; every other concern stays one click away below. */
+const TILE_SLUGS = [
+  "pigmentation-dark-spots",
+  "acne-breakouts",
+  "dullness-glow",
+  "dryness-dehydration",
+  "hair-fall-weakness",
+  "dandruff-scalp-care",
+  "frizz-smoothness",
+  "body-dryness",
+];
+
+const tiles = CONCERNS.filter((concern) => TILE_SLUGS.includes(concern.slug));
+const others = CONCERNS.filter((concern) => !TILE_SLUGS.includes(concern.slug));
 
 function ConcernTile({ concern }: { concern: Concern }) {
   return (
@@ -31,7 +39,7 @@ function ConcernTile({ concern }: { concern: Concern }) {
           className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transform-none"
         />
       </div>
-      <p className="mt-4 text-center font-heading text-[1.15rem] tracking-[-0.015em]">
+      <p className="mt-3 font-heading text-[1.15rem] tracking-[-0.015em]">
         {concern.tileLabel}
       </p>
     </Link>
@@ -43,33 +51,30 @@ export function ShopByConcern() {
     <Section>
       <div className="reveal">
         <SectionHeader
-          eyebrow="Targeted care"
+          eyebrow="Find what you need"
           title="Shop by concern"
-          description="Start from what your skin and hair are asking for."
+          description="Pick what you want help with and see the products for it."
         />
 
-        <div className="mt-14 space-y-16 lg:mt-16 lg:space-y-20">
-          {CONCERN_GROUPS.map((group) => {
-            const items = concernsForGroup(group.id);
+        <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-8 lg:mt-12 lg:grid-cols-4 lg:gap-y-10">
+          {tiles.map((concern) => (
+            <li key={concern.slug}>
+              <ConcernTile concern={concern} />
+            </li>
+          ))}
+        </ul>
 
-            return (
-              <div key={group.id}>
-                <p className="eyebrow mb-6">{group.label}</p>
-                <ul
-                  className={cn(
-                    "grid grid-cols-2 gap-x-5 gap-y-10 sm:gap-x-7 lg:grid-cols-4 lg:gap-x-8 lg:gap-y-12",
-                    group.id === "body" && "lg:w-1/2 lg:pr-4",
-                  )}
-                >
-                  {items.map((concern) => (
-                    <li key={concern.slug}>
-                      <ConcernTile concern={concern} />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
+        <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+          <span className="text-muted-foreground">More concerns</span>
+          {others.map((concern) => (
+            <Link
+              key={concern.slug}
+              href={shopConcernHref(concern.slug)}
+              className="py-1 underline decoration-foreground/30 underline-offset-4 transition-colors duration-300 hover:decoration-foreground"
+            >
+              {concern.name}
+            </Link>
+          ))}
         </div>
       </div>
     </Section>
