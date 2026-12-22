@@ -6,7 +6,11 @@ import { ProductCard } from "@/components/commerce/ProductCard";
 import { ProductDetailSections } from "@/components/commerce/ProductDetailSections";
 import { ProductPurchaseControls } from "@/components/commerce/ProductPurchaseControls";
 import { ProductStage } from "@/components/commerce/ProductStage";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { apiFetch, getAccessToken } from "@/lib/api";
+import { categoryTint } from "@/lib/categories";
+import { SITE_URL } from "@/lib/config";
+import { shopCategoryHref } from "@/lib/concerns";
 import { formatInr } from "@/lib/format";
 import { productImagePath } from "@/lib/product-image";
 import type { Product, Wishlist } from "@/lib/types";
@@ -62,8 +66,19 @@ export async function generateMetadata({
       title: product.name,
       description: product.description.slice(0, 160),
       openGraph: {
+        type: "website",
+        siteName: "Shramasa",
+        locale: "en_IN",
+        url: `/shop/${product.slug}`,
         title: `${product.name} | Shramasa`,
         description: product.description.slice(0, 160),
+        images: [{ url: productImagePath(product.slug), alt: product.name }],
+      },
+      twitter: {
+        card: "summary",
+        title: `${product.name} | Shramasa`,
+        description: product.description.slice(0, 160),
+        images: [productImagePath(product.slug)],
       },
     };
   } catch {
@@ -146,18 +161,73 @@ function ritualPairings(product: Product, catalog: Product[]): Product[] {
         item != null && item.isActive && item.id !== product.id,
     );
 
-  if (fromPreferred.length >= 2) {
-    return fromPreferred.slice(0, 3);
-  }
+  const sameCategory = catalog.filter(
+    (item) =>
+      item.isActive &&
+      item.id !== product.id &&
+      item.category.slug === product.category.slug &&
+      !fromPreferred.includes(item),
+  );
 
-  return catalog
-    .filter(
-      (item) =>
-        item.isActive &&
-        item.id !== product.id &&
-        item.category.slug === product.category.slug,
-    )
-    .slice(0, 3);
+  return [...fromPreferred, ...sameCategory].slice(0, 4);
+}
+
+function productJsonLd(product: Product) {
+  const url = `${SITE_URL}/shop/${product.slug}`;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.description,
+    image: `${SITE_URL}${productImagePath(product.slug)}`,
+    sku: product.slug,
+    category: product.category.name,
+    brand: { "@type": "Brand", name: "Shramasa" },
+    offers: {
+      "@type": "Offer",
+      url,
+      price: product.price,
+      priceCurrency: "INR",
+      itemCondition: "https://schema.org/NewCondition",
+      availability:
+        product.stock > 0
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingRate: {
+          "@type": "MonetaryAmount",
+          value: 0,
+          currency: "INR",
+        },
+        shippingDestination: {
+          "@type": "DefinedRegion",
+          addressCountry: "IN",
+        },
+      },
+    },
+  };
+}
+
+function breadcrumbJsonLd(product: Product) {
+  const crumbs = [
+    ["Home", "/"],
+    ["Shop", "/shop"],
+    [product.category.name, shopCategoryHref(product.category.slug)],
+    [product.name, `/shop/${product.slug}`],
+  ];
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map(([name, path], index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name,
+      item: `${SITE_URL}${path}`,
+    })),
+  };
 }
 
 function stockLabel(stock: number): string {
@@ -185,11 +255,13 @@ export default async function ProductDetailsPage({
   const inStock = product.stock > 0;
 
   return (
-    <main className="px-6 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-12">
-      <div className="mx-auto max-w-[64rem]">
+    <main className="px-6 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-10">
+      <JsonLd data={productJsonLd(product)} />
+      <JsonLd data={breadcrumbJsonLd(product)} />
+      <div className="mx-auto max-w-[80rem]">
         <nav
           aria-label="Breadcrumb"
-          className="text-[0.68rem] tracking-[0.08em] text-muted-foreground"
+          className="text-xs tracking-[0.08em] text-muted-foreground"
         >
           <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <li>
@@ -232,6 +304,7 @@ export default async function ProductDetailsPage({
         <section className="mt-8 grid items-start gap-8 lg:mt-10 lg:grid-cols-2 lg:gap-12 xl:gap-16">
           <div className="w-full min-w-0">
             <ProductStage
+              tint={categoryTint(product.category.slug)}
               src={imageSrc}
               alt={imageAlt}
               slug={product.slug}
@@ -245,8 +318,8 @@ export default async function ProductDetailsPage({
                     key={image.id}
                     className={
                       index === 0
-                        ? "relative aspect-square w-[4.25rem] overflow-hidden border border-foreground/70 bg-card"
-                        : "relative aspect-square w-[4.25rem] overflow-hidden border border-border bg-card"
+                        ? "relative aspect-square w-[4.25rem] overflow-hidden rounded-xl border border-foreground/70 bg-card"
+                        : "relative aspect-square w-[4.25rem] overflow-hidden rounded-xl border border-border bg-card"
                     }
                   >
                     <img
@@ -263,7 +336,7 @@ export default async function ProductDetailsPage({
           <div className="flex w-full min-w-0 flex-col lg:pt-1">
             <p className="eyebrow">{product.category.name}</p>
 
-            <h1 className="mt-3 font-heading text-[1.85rem] leading-[1.15] tracking-[-0.02em] text-balance sm:text-[2.15rem]">
+            <h1 className="mt-2 font-heading text-[2.4rem] leading-[1.02] tracking-[-0.022em] text-balance sm:text-[3.1rem]">
               {product.name}
             </h1>
 
@@ -272,7 +345,7 @@ export default async function ProductDetailsPage({
             </p>
 
             <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <p className="text-[1.35rem] tabular-nums tracking-[0.01em]">
+              <p className="text-[1.75rem] font-medium tabular-nums">
                 {formatInr(product.price)}
               </p>
               {product.compareAtPrice ? (
@@ -302,12 +375,9 @@ export default async function ProductDetailsPage({
               initialWishlisted={wishlisted}
             />
 
-            <ul className="mt-6 grid grid-cols-2 gap-px border border-border bg-border">
+            <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-3xl bg-honey px-6 py-5">
               {TRUST_ITEMS.map((item) => (
-                <li
-                  key={item}
-                  className="bg-background px-3 py-3 text-center text-[0.65rem] tracking-[0.12em] text-muted-foreground uppercase"
-                >
+                <li key={item} className="text-sm font-medium text-primary">
                   {item}
                 </li>
               ))}
@@ -328,22 +398,17 @@ export default async function ProductDetailsPage({
             aria-labelledby="complete-ritual"
           >
             <div className="max-w-2xl">
-              <p className="eyebrow">Continue the ritual</p>
-              <h2 id="complete-ritual" className="type-h3 mt-3">
-                Complete your ritual
+              <h2 id="complete-ritual" className="type-h2">
+                Complete your routine
               </h2>
               <p className="mt-4 max-w-xl text-sm leading-7 text-muted-foreground">
-                Pair this essential with complementary care for a considered
-                routine.
+                Products that pair well with this one.
               </p>
             </div>
 
-            <div className="mt-10 grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-8 lg:grid-cols-4">
               {related.map((recommendation) => (
-                <ProductCard
-                  key={recommendation.id}
-                  product={recommendation}
-                />
+                <ProductCard key={recommendation.id} product={recommendation} />
               ))}
             </div>
           </section>

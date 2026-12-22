@@ -5,6 +5,7 @@ import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { ConditionalFooter } from "@/components/layout/ConditionalFooter";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
+import { SITE_URL } from "@/lib/config";
 
 import "./globals.css";
 
@@ -25,9 +26,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  ),
+  metadataBase: new URL(SITE_URL),
+  // Resolves against each page's own path.
+  alternates: { canonical: "./" },
   title: {
     default: "Shramasa | Premium Skincare & Haircare",
     template: "%s | Shramasa",

@@ -48,7 +48,7 @@ export default async function WishlistPage() {
     return (
       <main className="flex flex-1 items-center justify-center px-6 py-24">
         <div className="mx-auto max-w-md text-center">
-          <div className="mx-auto flex size-16 items-center justify-center border border-border bg-secondary">
+          <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-honey">
             <Heart
               className="size-6 text-muted-foreground"
               aria-hidden="true"
@@ -57,13 +57,13 @@ export default async function WishlistPage() {
           <p className="eyebrow mt-8">Wishlist</p>
           <h1 className="type-h3 mt-3">Your wishlist is empty</h1>
           <p className="type-body mt-4">
-            Save the rituals you love and return to them anytime.
+            Save the products you like and come back to them anytime.
           </p>
           <Link
             href="/shop"
             className={cn(
               buttonVariants({ size: "lg" }),
-              "mt-9 h-12 px-9 text-[0.68rem] tracking-[0.18em] uppercase",
+              "mt-9 h-12 px-9 text-base",
             )}
           >
             Explore the shop
@@ -99,11 +99,11 @@ export default async function WishlistPage() {
                 alt={item.product.images[0]?.altText ?? item.product.name}
                 slug={item.product.slug}
               >
-                <div className="absolute top-2 right-2 z-10">
+                <div className="absolute right-2.5 bottom-2.5 z-10">
                   <WishlistToggleButton
                     productId={item.productId}
                     initialSaved
-                    className="size-8 rounded-full bg-background/45 text-foreground/80 shadow-none hover:bg-background/70 hover:text-foreground"
+                    className="size-8 rounded-full bg-background/75 text-foreground/80 shadow-none hover:bg-background/70 hover:text-foreground"
                   />
                 </div>
               </ProductPhotoFrame>
@@ -116,10 +116,10 @@ export default async function WishlistPage() {
                   {item.product.description}
                 </p>
                 <div className="mt-auto flex items-baseline justify-between gap-3 pt-5">
-                  <span className="text-[0.82rem] tracking-[0.04em] tabular-nums">
+                  <span className="text-lg font-medium tabular-nums">
                     {formatInr(item.product.price)}
                   </span>
-                  <span className="text-[0.62rem] tracking-[0.16em] text-muted-foreground uppercase">
+                  <span className="text-sm text-muted-foreground">
                     {item.product.stock > 0 ? "In stock" : "Out of stock"}
                   </span>
                 </div>
@@ -127,7 +127,7 @@ export default async function WishlistPage() {
                   <AddToCartButton
                     productId={item.productId}
                     disabled={item.product.stock <= 0}
-                    className="h-11 text-[0.68rem] tracking-[0.16em] uppercase"
+                    className="h-11 text-base"
                   />
                 </div>
               </div>

@@ -20,11 +20,11 @@ export function MegaMenu({ item }: MegaMenuProps) {
       id={`mega-${item.id}`}
       role="region"
       aria-label={`${item.label} menu`}
-      className="mega-panel border-t border-border bg-card text-foreground"
+      className="mega-panel border-t border-border bg-card px-6 text-foreground sm:px-8 lg:px-10"
     >
       <div
         className={cn(
-          "mx-auto grid max-w-[80rem] gap-10 px-6 py-12 sm:px-8 lg:gap-14 lg:px-10 lg:py-14",
+          "mx-auto grid max-w-[80rem] gap-10 py-12 lg:gap-14",
           columnCount >= 4
             ? "lg:grid-cols-4"
             : columnCount === 3
@@ -51,7 +51,7 @@ export function MegaMenu({ item }: MegaMenuProps) {
         ))}
 
         {mega.featured ? (
-          <Link href={mega.featured.href} className="group block lg:pl-2">
+          <Link href={mega.featured.href} className="group block w-full max-w-[13rem] justify-self-end">
             <ProductPhotoFrame
               src={productImagePath(mega.featured.href.replace("/shop/", ""))}
               alt=""

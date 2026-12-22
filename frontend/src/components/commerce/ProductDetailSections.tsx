@@ -64,75 +64,76 @@ export function ProductDetailSections({
       aria-labelledby="product-details-heading"
     >
       <div className="max-w-2xl">
-        <p className="eyebrow">The formula</p>
-        <h2 id="product-details-heading" className="type-h3 mt-3">
+        <h2 id="product-details-heading" className="type-h2">
           Product details
         </h2>
       </div>
 
-      <article className="mt-10 border-t border-border py-10 sm:py-12">
-        <h3 className="type-h4">Ingredients</h3>
-        {ingredients ? (
-          <>
-            {ingredientItems ? (
-              <ul className="mt-6 max-w-2xl space-y-2.5">
-                {ingredientItems.map((item, index) => (
-                  <li
-                    key={`${item}-${index}`}
-                    className="flex gap-3 text-sm leading-7 text-muted-foreground"
-                  >
-                    <span
-                      className="mt-2 size-1 shrink-0 rounded-full bg-foreground/35"
-                      aria-hidden="true"
-                    />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
-                {ingredients}
+      <div className="mt-8 grid gap-4 lg:grid-cols-2 lg:gap-6">
+        <article className="rounded-3xl bg-secondary px-6 py-8 sm:px-10 sm:py-10">
+          <h3 className="type-h3">Ingredients</h3>
+          {ingredients ? (
+            <>
+              {ingredientItems ? (
+                <ul className="mt-6 max-w-2xl space-y-2.5">
+                  {ingredientItems.map((item, index) => (
+                    <li
+                      key={`${item}-${index}`}
+                      className="flex gap-3 text-sm leading-7 text-muted-foreground"
+                    >
+                      <span
+                        className="mt-3 size-1 shrink-0 rounded-full bg-foreground/50"
+                        aria-hidden="true"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
+                  {ingredients}
+                </p>
+              )}
+              <p className="mt-5 max-w-2xl text-xs leading-6 text-muted-foreground">
+                Key ingredients for guidance. The full composition is on the
+                pack. Patch-test if you have sensitive skin.
               </p>
-            )}
-            <p className="mt-5 max-w-2xl text-xs leading-6 text-muted-foreground">
-              Key ingredients for guidance. The full composition is on the pack.
-              Patch-test if you have sensitive skin.
-            </p>
-          </>
-        ) : (
-          <MissingCopy label="The key-ingredient list for this product is being completed." />
-        )}
-      </article>
+            </>
+          ) : (
+            <MissingCopy label="The key-ingredient list for this product is being completed." />
+          )}
+        </article>
 
-      <article className="border-y border-border bg-secondary px-6 py-10 sm:px-8 sm:py-12">
-        <h3 className="type-h4">How to use</h3>
-        {howToUse && howToSteps.length > 1 ? (
-          <ol className="mt-6 max-w-2xl space-y-4">
-            {howToSteps.map((step, index) => (
-              <li
-                key={`how-to-${index}`}
-                className="flex gap-4 text-sm leading-7 text-muted-foreground"
-              >
-                <span
-                  className="mt-0.5 font-heading text-base text-foreground/40 tabular-nums"
-                  aria-hidden="true"
+        <article className="rounded-3xl bg-sage px-6 py-8 sm:px-10 sm:py-10 [&_.text-muted-foreground]:text-foreground/85">
+          <h3 className="type-h3">How to use</h3>
+          {howToUse && howToSteps.length > 1 ? (
+            <ol className="mt-6 max-w-2xl space-y-4">
+              {howToSteps.map((step, index) => (
+                <li
+                  key={`how-to-${index}`}
+                  className="flex gap-4 text-sm leading-7 text-muted-foreground"
                 >
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span>{step}</span>
-              </li>
-            ))}
-          </ol>
-        ) : howToUse ? (
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
-            {howToUse}
-          </p>
-        ) : (
-          <MissingCopy label="Usage notes for this product are being completed." />
-        )}
-      </article>
+                  <span
+                    className="mt-0.5 font-heading text-base text-primary lining-nums"
+                    aria-hidden="true"
+                  >
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+          ) : howToUse ? (
+            <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
+              {howToUse}
+            </p>
+          ) : (
+            <MissingCopy label="Usage notes for this product are being completed." />
+          )}
+        </article>
+      </div>
 
-      <div className="mt-2">
+      <div className="mt-6">
         {[
           { title: "Delivery & Returns", content: delivery },
           { title: "FAQ", content: faq },

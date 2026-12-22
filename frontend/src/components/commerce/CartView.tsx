@@ -49,7 +49,7 @@ export function CartView({ initialCart }: CartViewProps) {
     return (
       <main className="flex flex-1 items-center justify-center px-6 py-24">
         <div className="mx-auto max-w-md text-center">
-          <div className="mx-auto flex size-16 items-center justify-center border border-border bg-card">
+          <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-honey">
             <ShoppingBag
               className="size-9 text-muted-foreground"
               aria-hidden="true"
@@ -59,8 +59,7 @@ export function CartView({ initialCart }: CartViewProps) {
             Your cart is empty
           </h1>
           <p className="mt-4 text-base leading-7 text-muted-foreground">
-            Discover thoughtful skincare and haircare essentials made for your
-            everyday rituals.
+            Find skin, hair and body care for every day.
           </p>
           <Link
             href="/shop"

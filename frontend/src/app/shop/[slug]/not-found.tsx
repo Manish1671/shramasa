@@ -8,7 +8,7 @@ export default function ProductNotFound() {
   return (
     <main className="flex flex-1 items-center justify-center px-6 py-24 sm:py-32">
       <div className="max-w-md text-center">
-        <div className="mx-auto flex size-16 items-center justify-center border border-border bg-secondary">
+        <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-honey">
           <PackageSearch
             className="size-6 text-muted-foreground"
             aria-hidden="true"
@@ -24,7 +24,7 @@ export default function ProductNotFound() {
           href="/shop"
           className={cn(
             buttonVariants({ size: "lg" }),
-            "mt-9 h-12 px-9 text-[0.68rem] tracking-[0.18em] uppercase",
+            "mt-9 h-12 px-9 text-base",
           )}
         >
           Return to Shop

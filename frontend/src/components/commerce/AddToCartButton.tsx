@@ -13,6 +13,8 @@ type AddToCartButtonProps = {
   disabled?: boolean;
   className?: string;
   label?: string;
+  /** Names the product when the visible label is short. */
+  ariaLabel?: string;
   variant?: "default" | "outline" | "secondary" | "ghost";
   size?: "default" | "sm" | "lg" | "icon";
   redirectToCart?: boolean;
@@ -24,6 +26,7 @@ export function AddToCartButton({
   disabled = false,
   className,
   label = "Add to Cart",
+  ariaLabel,
   variant = "default",
   size = "default",
   redirectToCart = false,
@@ -63,6 +66,7 @@ export function AddToCartButton({
         size={size}
         className={cn("w-full transition-colors duration-300", className)}
         disabled={disabled || pending}
+        aria-label={ariaLabel && !pending && !success ? ariaLabel : undefined}
         onClick={handleClick}
       >
         {pending ? "Adding..." : success ? "Added ✓" : label}

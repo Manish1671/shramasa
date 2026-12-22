@@ -1,7 +1,7 @@
 import { ProductCard } from "@/components/commerce/ProductCard";
 import { QuietLink } from "@/components/layout/QuietLink";
 import { Section, SectionHeader } from "@/components/layout/Section";
-import { apiFetch } from "@/lib/api";
+import { getCatalogForDisplay } from "@/lib/catalog";
 import type { Product } from "@/lib/types";
 
 const FEATURED_SLUGS = [
@@ -17,7 +17,7 @@ export async function BestSellers() {
   let products: Product[] = [];
 
   try {
-    const all = await apiFetch<Product[]>("/products", {}, { auth: false });
+    const all = await getCatalogForDisplay();
     const active = all.filter((product) => product.isActive);
     const preferred = FEATURED_SLUGS.map((slug) =>
       active.find((product) => product.slug === slug),
@@ -25,26 +25,29 @@ export async function BestSellers() {
 
     products =
       preferred.length >= 4 ? preferred.slice(0, 4) : active.slice(0, 4);
-  } catch {
-    products = [];
+  } catch (error) {
+    console.error("Bestsellers could not load", error);
   }
 
   return (
-    <Section id="bestsellers" className="scroll-mt-24">
-      <div className="reveal">
+    <Section
+      id="bestsellers"
+      tone="honey"
+      className="mt-8 scroll-mt-24 pt-9 sm:pt-16 lg:mt-20 lg:pt-20"
+    >
+      <div>
         <SectionHeader
-          eyebrow="Most requested"
           title="Bestsellers"
-          description="Four essentials that begin a considered daily ritual."
           action={<QuietLink href="/shop">Shop all</QuietLink>}
         />
 
         {products.length === 0 ? (
           <p className="mt-14 text-sm text-muted-foreground">
-            Bestsellers will appear here once products are available.
+            We could not load our bestsellers just now. You can still shop all
+            products.
           </p>
         ) : (
-        <div className="mt-10 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4">
+          <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-9 sm:mt-8 sm:gap-x-8 sm:gap-y-12 lg:mt-10 lg:grid-cols-4">
             {products.map((product) => (
               <ProductCard
                 key={product.id}

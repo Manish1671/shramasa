@@ -3,7 +3,13 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Heart, Menu, Search, ShoppingBag, UserRound, X } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import { MegaMenu } from "@/components/layout/MegaMenu";
 import { Button } from "@/components/ui/button";
@@ -15,6 +21,11 @@ type NavbarClientProps = {
   isAdmin: boolean;
   cartCount: number;
 };
+
+function subscribeToScroll(onChange: () => void) {
+  window.addEventListener("scroll", onChange, { passive: true });
+  return () => window.removeEventListener("scroll", onChange);
+}
 
 export function NavbarClient({
   isAuthenticated,
@@ -33,6 +44,13 @@ export function NavbarClient({
   const [mobileSection, setMobileSection] = useState<string | null>(null);
 
   const isHome = pathname === "/";
+  const scrolled = useSyncExternalStore(
+    subscribeToScroll,
+    () => window.scrollY > 24,
+    () => false,
+  );
+  // At the top of the home page the header sits directly on the banner photo.
+  const overBanner = isHome && !scrolled && !open && !searchOpen && !menu;
 
   function openMenu(id: string) {
     window.clearTimeout(closeTimer.current);
@@ -85,149 +103,163 @@ export function NavbarClient({
   }
 
   const iconLinkClass =
-    "inline-flex size-8 items-center justify-center text-foreground/70 transition-colors duration-300 hover:text-foreground";
+    "inline-flex size-8 items-center justify-center text-foreground/80 transition-colors duration-300 hover:text-foreground";
 
   const activeMega = NAV_ITEMS.find((item) => item.id === menu && item.mega);
 
   return (
     <header
       className={cn(
-        "z-50 border-b border-border bg-card text-foreground",
+        "z-50 border-b text-foreground transition-colors duration-300",
+        overBanner
+          ? "border-transparent bg-transparent"
+          : "border-border bg-card",
         isHome ? "fixed inset-x-0 top-9" : "sticky top-0",
       )}
       onMouseLeave={scheduleClose}
       onMouseEnter={cancelClose}
     >
-      <nav
-        aria-label="Primary navigation"
-        className="mx-auto grid h-[4.5rem] max-w-[80rem] grid-cols-[auto_1fr_auto] items-center gap-4 px-6 sm:px-8 lg:px-10"
-      >
-        <Link
-          href="/"
-          className="font-heading text-[1.75rem] tracking-[-0.01em] text-foreground transition-opacity duration-300 hover:opacity-75"
+      <div className="px-6 sm:px-8 lg:px-10">
+        <nav
+          aria-label="Primary navigation"
+          className="mx-auto grid h-[4.5rem] max-w-[80rem] grid-cols-[auto_1fr_auto] items-center gap-2 min-[360px]:gap-4"
         >
-          Shramasa
-        </Link>
+          <Link
+            href="/"
+            className="font-heading text-[1.75rem] leading-none min-[360px]:text-[2rem] tracking-[-0.01em] text-foreground transition-opacity duration-300 hover:opacity-75"
+          >
+            Shramasa
+          </Link>
 
-        <div className="hidden justify-center lg:flex">
-          <ul className="flex items-center gap-7 xl:gap-9">
-            {NAV_ITEMS.map((item) => {
-              const active =
-                item.id === "bestsellers"
-                  ? false
-                  : item.href === "/shop"
-                    ? pathname === "/shop" || pathname.startsWith("/shop/")
-                    : item.href.startsWith("/shop?")
-                      ? false
-                      : pathname === item.href ||
-                        (item.href !== "/" && pathname.startsWith(item.href));
-              const isOpen = menu === item.id;
+          <div className="hidden justify-center lg:flex">
+            <ul className="flex items-center gap-4 xl:gap-9">
+              {NAV_ITEMS.map((item) => {
+                const active =
+                  item.id === "bestsellers"
+                    ? false
+                    : item.href === "/shop"
+                      ? pathname === "/shop" || pathname.startsWith("/shop/")
+                      : item.href.startsWith("/shop?")
+                        ? false
+                        : pathname === item.href ||
+                          (item.href !== "/" && pathname.startsWith(item.href));
+                const isOpen = menu === item.id;
 
-              return (
-                <li
-                  key={item.id}
-                  onMouseEnter={() =>
-                    item.mega ? openMenu(item.id) : setMenu(null)
-                  }
-                >
-                  <Link
-                    href={item.href}
-                    className={cn(
-                      "relative py-1 text-[0.68rem] font-medium tracking-[0.12em] uppercase transition-colors duration-300",
-                      active || isOpen
-                        ? "text-foreground"
-                        : "text-foreground/65 hover:text-foreground",
-                    )}
-                    aria-expanded={item.mega ? isOpen : undefined}
-                    aria-haspopup={item.mega ? "true" : undefined}
-                    aria-controls={item.mega ? `mega-${item.id}` : undefined}
+                return (
+                  <li
+                    key={item.id}
+                    onMouseEnter={() =>
+                      item.mega ? openMenu(item.id) : setMenu(null)
+                    }
                   >
-                    {item.label}
-                    <span
+                    <Link
+                      href={item.href}
                       className={cn(
-                        "absolute inset-x-0 -bottom-0.5 mx-auto h-px bg-foreground/70 transition-[width,opacity] duration-300 ease-out",
-                        active || isOpen
-                          ? "w-full opacity-100"
-                          : "w-0 opacity-0",
+                        "relative py-1 text-[0.95rem] transition-colors duration-300",
+                        active || isOpen || overBanner
+                          ? "text-foreground"
+                          : "text-foreground/75 hover:text-foreground",
                       )}
-                    />
+                      aria-expanded={item.mega ? isOpen : undefined}
+                      aria-haspopup={item.mega ? "true" : undefined}
+                      aria-controls={item.mega ? `mega-${item.id}` : undefined}
+                    >
+                      {item.label}
+                      <span
+                        className={cn(
+                          "absolute inset-x-0 -bottom-0.5 mx-auto h-px bg-foreground/70 transition-[width,opacity] duration-300 ease-out",
+                          active || isOpen
+                            ? "w-full opacity-100"
+                            : "w-0 opacity-0",
+                        )}
+                      />
+                    </Link>
+                  </li>
+                );
+              })}
+              {isAdmin ? (
+                <li>
+                  <Link
+                    href="/admin"
+                    className="text-[0.95rem] text-foreground/75 transition-colors duration-300 hover:text-foreground"
+                  >
+                    Admin
                   </Link>
                 </li>
-              );
-            })}
-            {isAdmin ? (
-              <li>
-                <Link
-                  href="/admin"
-                  className="text-[0.68rem] font-medium tracking-[0.12em] text-foreground/65 uppercase transition-colors duration-300 hover:text-foreground"
-                >
-                  Admin
-                </Link>
-              </li>
-            ) : null}
-          </ul>
-        </div>
+              ) : null}
+            </ul>
+          </div>
 
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            className={cn(iconLinkClass, "hidden sm:inline-flex")}
-            aria-label="Search products"
-            aria-expanded={searchOpen}
-            onClick={() => {
-              setMenu(null);
-              setSearchOpen((value) => !value);
-            }}
+          <div
+            className={cn(
+              "col-start-3 flex items-center gap-1 rounded-full transition-colors duration-300",
+              overBanner && "bg-card px-1 py-1 min-[360px]:px-2",
+            )}
           >
-            <Search aria-hidden="true" className="size-[1.05rem]" />
-          </button>
-          <Link
-            href="/wishlist"
-            className={iconLinkClass}
-            aria-label="Wishlist"
-          >
-            <Heart aria-hidden="true" className="size-[1.05rem]" />
-          </Link>
-          <Link
-            href={isAuthenticated ? "/account" : "/login"}
-            className={cn(iconLinkClass, "hidden sm:inline-flex")}
-            aria-label={isAuthenticated ? "Account" : "Log in"}
-          >
-            <UserRound aria-hidden="true" className="size-[1.05rem]" />
-          </Link>
-          <Link
-            href="/cart"
-            className={cn(iconLinkClass, "relative")}
-            aria-label={
-              cartCount > 0
-                ? `Shopping cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`
-                : "Shopping cart"
-            }
-          >
-            <ShoppingBag aria-hidden="true" className="size-[1.05rem]" />
-            {cartCount > 0 ? (
-              <span className="absolute top-1 right-0.5 min-w-3 text-center text-[0.58rem] font-medium text-foreground tabular-nums">
-                {cartCount > 99 ? "99+" : cartCount}
-              </span>
-            ) : null}
-          </Link>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="text-foreground hover:bg-secondary hover:text-foreground lg:hidden"
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            aria-label={open ? "Close menu" : "Open menu"}
-            onClick={() => setOpen((value) => !value)}
-          >
-            {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-          </Button>
-        </div>
-      </nav>
+            <button
+              type="button"
+              className={iconLinkClass}
+              aria-label="Search products"
+              aria-expanded={searchOpen}
+              onClick={() => {
+                setMenu(null);
+                setOpen(false);
+                setSearchOpen((value) => !value);
+              }}
+            >
+              <Search aria-hidden="true" className="size-[1.05rem]" />
+            </button>
+            <Link
+              href="/wishlist"
+              className={iconLinkClass}
+              aria-label="Wishlist"
+            >
+              <Heart aria-hidden="true" className="size-[1.05rem]" />
+            </Link>
+            <Link
+              href={isAuthenticated ? "/account" : "/login"}
+              className={cn(iconLinkClass, "hidden sm:inline-flex")}
+              aria-label={isAuthenticated ? "Account" : "Log in"}
+            >
+              <UserRound aria-hidden="true" className="size-[1.05rem]" />
+            </Link>
+            <Link
+              href="/cart"
+              className={cn(iconLinkClass, "relative")}
+              aria-label={
+                cartCount > 0
+                  ? `Shopping cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`
+                  : "Shopping cart"
+              }
+            >
+              <ShoppingBag aria-hidden="true" className="size-[1.05rem]" />
+              {cartCount > 0 ? (
+                <span className="absolute top-1 right-0.5 min-w-3 text-center text-[0.6875rem] font-medium text-foreground tabular-nums">
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              ) : null}
+            </Link>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="text-foreground hover:bg-secondary hover:text-foreground lg:hidden"
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              aria-label={open ? "Close menu" : "Open menu"}
+              onClick={() => {
+                setSearchOpen(false);
+                setOpen((value) => !value);
+              }}
+            >
+              {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+            </Button>
+          </div>
+        </nav>
+      </div>
 
       {searchOpen ? (
-        <div className="border-t border-border bg-card px-6 py-4">
+        <div className="border-t border-border bg-card px-6 py-4 sm:px-8 lg:px-10">
           <form
             className="mx-auto flex max-w-[80rem] items-center gap-3"
             onSubmit={(event) => {
@@ -252,21 +284,13 @@ export function NavbarClient({
             />
             <button
               type="submit"
-              className="text-[0.72rem] tracking-[0.16em] text-foreground uppercase transition-colors duration-300 hover:text-foreground/70"
+              className="text-[0.95rem] font-medium text-foreground transition-colors duration-300 hover:text-foreground/70"
             >
               Search
             </button>
           </form>
         </div>
       ) : null}
-
-      <div className="hidden" aria-hidden="true">
-        {NAV_ITEMS.map((item) =>
-          item.mega?.featured ? (
-            <img key={item.id} src={item.mega.featured.image} alt="" />
-          ) : null,
-        )}
-      </div>
 
       {activeMega ? (
         <div className="hidden lg:block">
@@ -295,7 +319,7 @@ export function NavbarClient({
                   {item.mega ? (
                     <button
                       type="button"
-                      className="text-[0.68rem] tracking-[0.16em] text-muted-foreground uppercase"
+                      className="text-sm text-muted-foreground"
                       aria-expanded={mobileSection === item.id}
                       onClick={() =>
                         setMobileSection((current) =>
@@ -314,7 +338,9 @@ export function NavbarClient({
                         <p className="eyebrow">{column.title}</p>
                         <ul className="mt-2.5 space-y-2">
                           {column.links.map((link) => (
-                            <li key={`${column.title}-${link.href}-${link.label}`}>
+                            <li
+                              key={`${column.title}-${link.href}-${link.label}`}
+                            >
                               <Link
                                 href={link.href}
                                 className="text-sm text-muted-foreground transition-colors hover:text-foreground"

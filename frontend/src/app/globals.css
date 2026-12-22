@@ -34,6 +34,11 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
   --color-brass: var(--brass);
+  --color-apricot: var(--apricot);
+  --color-honey: var(--honey);
+  --color-sage: var(--sage);
+  --color-clay: var(--clay);
+  --color-rose: var(--rose);
   --color-botanical: var(--botanical);
   --color-ink: var(--ink);
   --color-stone: var(--stone);
@@ -49,9 +54,9 @@
   --radius-md: var(--radius);
   --radius-lg: var(--radius);
   --radius-xl: var(--radius);
-  --radius-2xl: var(--radius);
-  --radius-3xl: var(--radius);
-  --radius-4xl: var(--radius);
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.625rem;
+  --radius-4xl: 2rem;
 }
 
 /*
@@ -66,8 +71,13 @@
   Forest    primary CTAs only
 */
 :root {
-  --background: #f5f1e8;
+  --background: #fbf6ec;
   --foreground: #18241e;
+  --apricot: #f3c98b;
+  --honey: #f5dfb9;
+  --sage: #cdd6b6;
+  --clay: #e6cfb1;
+  --rose: #efc8bf;
   --card: #faf8f2;
   --card-foreground: #18241e;
   --popover: #faf8f2;
@@ -95,7 +105,7 @@
   --chart-3: #5e625c;
   --chart-4: #18241e;
   --chart-5: #e9e2d7;
-  --radius: 0.1875rem;
+  --radius: 0.75rem;
   --sidebar: #f5f1e8;
   --sidebar-foreground: #18241e;
   --sidebar-primary: #19352a;
@@ -133,7 +143,8 @@
   h3,
   .font-heading {
     font-family: var(--font-heading), ui-serif, Georgia, serif;
-    font-weight: 400;
+    font-weight: 500;
+    font-variant-numeric: lining-nums;
     letter-spacing: -0.02em;
   }
 }
@@ -148,7 +159,7 @@
   }
 
   .type-h2 {
-    @apply font-heading text-[1.85rem] leading-[1.1] tracking-[-0.022em] sm:text-[2.35rem] lg:text-[2.75rem];
+    @apply font-heading text-[2.35rem] leading-[1.03] tracking-[-0.022em] sm:text-[2.75rem] lg:text-[3.4rem];
   }
 
   .type-h3 {
@@ -164,11 +175,11 @@
   }
 
   .eyebrow {
-    @apply text-[0.6875rem] font-medium tracking-[0.16em] text-muted-foreground uppercase;
+    @apply text-sm font-medium text-muted-foreground;
   }
 
   .link-quiet {
-    @apply inline-flex items-center gap-2 text-[0.6875rem] tracking-[0.16em] text-foreground/70 uppercase transition-colors duration-300 hover:text-foreground;
+    @apply inline-flex items-center gap-2 text-[0.95rem] font-medium text-foreground underline decoration-foreground/40 decoration-1 underline-offset-[6px] transition-colors duration-300 hover:decoration-foreground;
   }
 
   .editorial-rule {
@@ -179,32 +190,35 @@
     position: relative;
     width: 100%;
     aspect-ratio: 4 / 5;
+    container-type: inline-size;
     overflow: hidden;
     flex-shrink: 0;
     min-height: 0;
     background-color: transparent;
   }
 
-  .product-frame-stage {
-    aspect-ratio: 4 / 5;
+  /* The Shramasa arch: a half circle on top of a 4:5 photo. */
+  .product-frame-arch {
+    border-radius: 50% 50% 1rem 1rem / 40% 40% 1rem 1rem;
   }
 
   .product-frame-thumb {
     aspect-ratio: 1 / 1;
+    border-radius: 0.75rem;
   }
 
   .product-frame__atmosphere {
     position: absolute;
-    inset: -8%;
+    inset: -20%;
     z-index: 0;
     display: block;
-    width: 116%;
-    height: 116%;
+    width: 140%;
+    height: 140%;
     max-width: none;
     max-height: none;
     object-fit: cover;
     object-position: center;
-    filter: blur(28px) saturate(1.04);
+    filter: blur(15cqw);
     transform: scale(1.08);
     pointer-events: none;
     user-select: none;
@@ -221,12 +235,116 @@
     max-width: none;
     max-height: none;
     padding: 0;
-    object-fit: contain;
+    object-fit: cover;
     object-position: center;
   }
 
-  .product-frame-thumb .product-frame__photo {
-    padding: 0.15rem;
+  /* The photo's background carried on past its sides, slightly out of focus. */
+  .product-frame__backdrop {
+    position: absolute;
+    inset: 0;
+    filter: blur(1.6cqw);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /*
+    Several source photos have a thin white line down one side. Zooming 2.5% and
+    clipping the same amount trims it while the photo keeps its exact box.
+  */
+  .product-frame__backdrop img,
+  .product-frame[data-fit="tall"] .product-frame__photo {
+    transform-origin: 50% 100%;
+    scale: 1.025;
+    clip-path: inset(2.44% 1.22% 0);
+  }
+
+  .product-frame__backdrop img {
+    position: absolute;
+    bottom: 0;
+    max-width: none;
+    object-fit: cover;
+    mask-image: linear-gradient(to bottom, transparent 2.5%, #000 18%);
+  }
+
+  /* The photo's sides and top fade into the copies behind it. */
+  .product-frame[data-fit="tall"] .product-frame__photo {
+    mask-image:
+      linear-gradient(to right, transparent, #000 9%, #000 91%, transparent),
+      linear-gradient(to bottom, transparent 2.5%, #000 10%);
+    mask-composite: intersect;
+  }
+
+  /* Landscape shots keep all their products: a wide crop, faded above and below. */
+  .product-frame[data-fit="wide"] .product-frame__photo {
+    /* next/image sets inset and height inline. */
+    inset: 18% 0 !important;
+    height: 64% !important;
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 14%,
+      #000 86%,
+      transparent
+    );
+  }
+
+  /* Thumbs show the whole photo; a blurred copy fills the rest. */
+  .product-frame[data-fit="contain"] .product-frame__photo {
+    object-fit: contain;
+  }
+
+  .product-frame-arch .product-frame__photo {
+    transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .group:hover .product-frame-arch .product-frame__photo {
+    transform: scale(1.045);
+  }
+
+  /*
+    Home banner. The photo keeps its own 3:2 box so the product tags stay on
+    their bottles at every width: below the text on phones, behind it on desktop.
+  */
+  .hero-scene {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    width: 170%;
+    margin-left: -70%;
+    margin-top: -2.75rem;
+    mask-image: linear-gradient(transparent, #000 24%);
+  }
+
+  @media (min-width: 640px) {
+    .hero-scene {
+      width: 100%;
+      margin-left: 0;
+      margin-top: -9rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero {
+      --hero-h: clamp(41rem, 56.2vw, 62rem);
+      --scene-w: max(min(100vw, 125rem), calc(var(--hero-h) * 1.5));
+      height: var(--hero-h);
+    }
+
+    .hero-scene {
+      position: absolute;
+      right: 0;
+      top: calc((var(--hero-h) - var(--scene-w) / 1.5) * 0.76);
+      width: var(--scene-w);
+      margin: 0;
+      mask-image: none;
+    }
+  }
+
+  /* Past its largest size the photo fades into the wall colour on the left. */
+  @media (min-width: 2000px) {
+    .hero-scene {
+      mask-image: linear-gradient(to right, transparent, #000 22%);
+    }
   }
 
   .product-photo {
@@ -256,6 +374,29 @@
   .mega-panel {
     animation: mega-fade 160ms ease-out both;
   }
+
+  .hero-drift {
+    transform-origin: 70% 90%;
+    animation: hero-drift 16s ease-in-out infinite alternate;
+  }
+
+  .hero-leaves {
+    transform-origin: 0% 0%;
+    animation: hero-leaves 9s ease-in-out infinite alternate;
+  }
+
+  .hero-tag {
+    animation: reveal-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Sections settle into place as they scroll in, where the browser can. */
+  @supports (animation-timeline: view()) {
+    .rise {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
 }
 
 @keyframes reveal-up {
@@ -266,6 +407,33 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(44px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-drift {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.025);
+  }
+}
+
+@keyframes hero-leaves {
+  from {
+    transform: rotate(-2deg) translateX(-6px);
+  }
+  to {
+    transform: rotate(3deg) translateX(10px);
   }
 }
 
@@ -289,10 +457,6 @@
   }
 }
 
-.hero-image-enter {
-  animation: image-enter 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
 .pdp-image-enter {
   animation: image-enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -302,10 +466,17 @@
   .reveal-delay-1,
   .reveal-delay-2,
   .reveal-delay-3,
-  .hero-image-enter,
+  .hero-drift,
+  .hero-leaves,
+  .hero-tag,
+  .rise,
   .pdp-image-enter,
   .mega-panel {
     animation: none;
+  }
+
+  .group:hover .product-frame-arch .product-frame__photo {
+    transform: none;
   }
 
   .motion-reduce\:transform-none {
