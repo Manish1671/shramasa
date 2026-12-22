@@ -67,7 +67,15 @@ export function ProductPhotoFrame({
       height: `${height * 100}%`,
       objectPosition: whiteEdge ? "right" : "center",
     };
-    photoStyle = { ...box, top: "auto", right: "auto", left: `${left}%` };
+    // next/image fixes a `fill` photo's width and height at 100%, so cap them.
+    photoStyle = {
+      maxWidth: box.width,
+      maxHeight: box.height,
+      objectPosition: box.objectPosition,
+      top: "auto",
+      right: "auto",
+      left: `${left}%`,
+    };
     // The photo itself sits between its two mirror images, so they join up.
     backdrop = [left - width, left, left + width].map((x) => ({
       ...box,
