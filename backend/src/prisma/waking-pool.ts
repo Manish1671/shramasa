@@ -10,6 +10,7 @@ type ConnectCallback = (
 const WAKING_CODES = new Set([
   'ECONNREFUSED',
   'ECONNRESET',
+  'ETIMEDOUT',
   'ENOTFOUND',
   'EAI_AGAIN',
   '57P03', // Postgres: "the database system is starting up"

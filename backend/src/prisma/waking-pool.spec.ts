@@ -27,13 +27,16 @@ describe('WakingPool', () => {
         Object.assign(new Error('starting up'), { code: '57P03' }),
       )
       .mockRejectedValueOnce(new Error('Connection terminated unexpectedly'))
+      .mockRejectedValueOnce(
+        Object.assign(new Error('timed out'), { code: 'ETIMEDOUT' }),
+      )
       .mockResolvedValue(client);
 
     const connected = pool.connect();
-    await jest.advanceTimersByTimeAsync(1_000);
+    await jest.advanceTimersByTimeAsync(2_000);
 
     await expect(connected).resolves.toBe(client);
-    expect(open).toHaveBeenCalledTimes(4);
+    expect(open).toHaveBeenCalledTimes(5);
   });
 
   it('reports other errors straight away', async () => {
