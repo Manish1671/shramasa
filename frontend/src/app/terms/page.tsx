@@ -48,14 +48,11 @@ const SECTIONS = [
 
 export default function TermsPage() {
   return (
-    <main className="px-6 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
+    <main className="px-6 py-8 sm:px-8 sm:py-12 lg:px-10">
       <div className="mx-auto max-w-[80rem]">
-        <div className="max-w-2xl border-b border-border pb-12">
-          <p className="eyebrow">Legal</p>
-          <h1 className="type-h2 mt-4 text-balance">Terms of Use</h1>
-          <p className="type-body mt-6">
-            Last updated 20 August 2026.
-          </p>
+        <div className="max-w-2xl border-b border-border pb-7">
+          <h1 className="type-h2 text-balance">Terms of Use</h1>
+          <p className="type-body mt-3">Last updated 20 August 2026.</p>
         </div>
 
         <div className="mt-4 max-w-2xl">

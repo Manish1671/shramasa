@@ -1,19 +1,30 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Banknote, RotateCcw, Truck } from "lucide-react";
 
 import { ProductCard } from "@/components/commerce/ProductCard";
-import { ProductDetailSections } from "@/components/commerce/ProductDetailSections";
+import {
+  ProductDetailSections,
+  ProductQuestions,
+  type ProductQuestion,
+} from "@/components/commerce/ProductDetailSections";
+import { ProductFacts } from "@/components/commerce/ProductFacts";
 import { ProductPurchaseControls } from "@/components/commerce/ProductPurchaseControls";
 import { ProductStage } from "@/components/commerce/ProductStage";
+import { ProductThumb } from "@/components/commerce/ProductThumb";
+import { RoutineBuilder } from "@/components/commerce/RoutineBuilder";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { apiFetch, getAccessToken } from "@/lib/api";
-import { categoryTint } from "@/lib/categories";
+import { CATEGORY_COPY, categoryTint } from "@/lib/categories";
 import { SITE_URL } from "@/lib/config";
-import { shopCategoryHref } from "@/lib/concerns";
+import { CONCERNS, shopCategoryHref } from "@/lib/concerns";
 import { formatInr } from "@/lib/format";
+import { productBenefit } from "@/lib/product-benefits";
 import { productImagePath } from "@/lib/product-image";
+import { kitContents, routineForProduct } from "@/lib/routines";
 import type { Product, Wishlist } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 type ProductDetailsPageProps = {
   params: Promise<{
@@ -23,34 +34,63 @@ type ProductDetailsPageProps = {
 
 const LOW_STOCK_THRESHOLD = 12;
 
-const TRUST_ITEMS = [
-  "Secure checkout",
-  "Easy returns",
-  "Carefully packed",
-  "Ships across India",
+const DELIVERY_FACTS = [
+  { icon: Truck, title: "Free delivery", detail: "Anywhere in India" },
+  { icon: Banknote, title: "Cash on delivery", detail: "Or pay online" },
+  { icon: RotateCcw, title: "7-day returns", detail: "On unopened products" },
 ] as const;
 
-const DELIVERY_COPY = (
-  <>
-    Complimentary shipping on every order within India. Pay online with Razorpay
-    or choose Cash on Delivery. Unopened products may be returned within 7 days
-    of delivery. See{" "}
-    <Link href="/care" className="underline underline-offset-4">
-      customer care
-    </Link>
-    .
-  </>
-);
+const underline = "underline underline-offset-4";
 
-const FAQ_COPY = (
-  <>
-    For ingredient sensitivities or routine questions, write to us from the{" "}
-    <Link href="/contact" className="underline underline-offset-4">
-      Contact page
-    </Link>
-    . We respond with considered guidance — never medical advice.
-  </>
-);
+/** Short versions of the shipping and returns policies on the care page. */
+const QUESTIONS: ProductQuestion[] = [
+  {
+    question: "When will my order arrive?",
+    answer: (
+      <>
+        We aim to pack and send orders within 1–2 business days. Delivery after
+        that depends on your pincode and the courier. Delivery is free on every
+        order within India.
+      </>
+    ),
+  },
+  {
+    question: "How can I pay?",
+    answer: (
+      <>
+        Pay online with Razorpay (cards, UPI or net banking), or choose cash on
+        delivery at checkout.
+      </>
+    ),
+  },
+  {
+    question: "Can I return it?",
+    answer: (
+      <>
+        Unopened products in their original packaging can be returned within 7
+        days of delivery. If something arrives damaged or incorrect, tell us and
+        we will help. See{" "}
+        <Link href="/care#returns" className={underline}>
+          returns
+        </Link>
+        .
+      </>
+    ),
+  },
+  {
+    question: "Is it right for sensitive skin?",
+    answer: (
+      <>
+        Follow the directions on the pack and do a patch test first. If you are
+        unsure about an ingredient,{" "}
+        <Link href="/contact" className={underline}>
+          write to us
+        </Link>{" "}
+        before you buy. We cannot give medical advice.
+      </>
+    ),
+  },
+];
 
 export async function generateMetadata({
   params,
@@ -121,55 +161,33 @@ async function isWishlisted(productId: string): Promise<boolean> {
   }
 }
 
-function ritualPairings(product: Product, catalog: Product[]): Product[] {
-  const preferredByCategory: Record<string, string[]> = {
-    "face-care": [
-      "vitamin-c-serum",
-      "hydrating-gel-cream",
-      "spf-50-sunscreen",
-      "ceramide-moisturizer",
-      "gentle-gel-cleanser",
-    ],
-    "hair-care": [
-      "strengthening-shampoo",
-      "nourishing-conditioner",
-      "repair-hair-mask",
-      "nourishing-hair-oil",
-    ],
-    "body-care": [
-      "gentle-body-wash",
-      "smoothing-body-scrub",
-      "hydrating-body-lotion",
-    ],
-    "lip-fragrance": [
-      "nourishing-lip-balm",
-      "spf-30-lip-balm",
-      "overnight-lip-mask",
-    ],
-    "ritual-kits": [
-      "glow-ritual-kit",
-      "barrier-repair-kit",
-      "hair-repair-ritual-kit",
-    ],
-  };
-
-  const preferred = preferredByCategory[product.category.slug] ?? [];
-  const fromPreferred = preferred
-    .map((slug) => catalog.find((item) => item.slug === slug))
-    .filter(
-      (item): item is Product =>
-        item != null && item.isActive && item.id !== product.id,
-    );
-
-  const sameCategory = catalog.filter(
+/** Other choices from the same category, leaving out what the page shows. */
+function similarProducts(
+  product: Product,
+  catalog: Product[],
+  shown: string[],
+): Product[] {
+  const others = catalog.filter(
     (item) =>
-      item.isActive &&
-      item.id !== product.id &&
-      item.category.slug === product.category.slug &&
-      !fromPreferred.includes(item),
+      item.isActive && item.id !== product.id && !shown.includes(item.slug),
   );
+  const concerns = CONCERNS.filter((concern) =>
+    concern.productSlugs.includes(product.slug),
+  );
+  const sharesConcern = (item: Product) =>
+    concerns.some((concern) => concern.productSlugs.includes(item.slug));
 
-  return [...fromPreferred, ...sameCategory].slice(0, 4);
+  return [
+    ...others.filter(sharesConcern),
+    ...others.filter(
+      (item) =>
+        !sharesConcern(item) && item.category.slug === product.category.slug,
+    ),
+    ...others.filter(
+      (item) =>
+        !sharesConcern(item) && item.category.slug !== product.category.slug,
+    ),
+  ].slice(0, 4);
 }
 
 function productJsonLd(product: Product) {
@@ -251,11 +269,19 @@ export default async function ProductDetailsPage({
   const wishlisted = await isWishlisted(product.id);
   const imageSrc = productImagePath(product.slug);
   const imageAlt = product.images[0]?.altText ?? product.name;
-  const related = ritualPairings(product, products);
+  const saving = Number(product.compareAtPrice ?? 0) - Number(product.price);
+  const routine = routineForProduct(product.slug, products);
+  const included = kitContents(product, products);
+  const similar = similarProducts(product, products, [
+    ...(routine?.items.map((item) => item.slug) ?? []),
+    ...included.map((item) => item.slug),
+  ]);
+  const categoryName =
+    CATEGORY_COPY[product.category.slug]?.title ?? product.category.name;
   const inStock = product.stock > 0;
 
   return (
-    <main className="px-6 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-10">
+    <main className="px-6 pt-4 pb-8 sm:px-8 sm:pb-10 lg:px-10 lg:pt-5">
       <JsonLd data={productJsonLd(product)} />
       <JsonLd data={breadcrumbJsonLd(product)} />
       <div className="mx-auto max-w-[80rem]">
@@ -263,11 +289,11 @@ export default async function ProductDetailsPage({
           aria-label="Breadcrumb"
           className="text-xs tracking-[0.08em] text-muted-foreground"
         >
-          <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <ol className="flex flex-wrap items-center gap-x-2">
             <li>
               <Link
                 href="/"
-                className="transition-colors duration-300 hover:text-foreground"
+                className="inline-block py-2 transition-colors duration-300 hover:text-foreground"
               >
                 Home
               </Link>
@@ -278,7 +304,7 @@ export default async function ProductDetailsPage({
             <li>
               <Link
                 href="/shop"
-                className="transition-colors duration-300 hover:text-foreground"
+                className="inline-block py-2 transition-colors duration-300 hover:text-foreground"
               >
                 Shop
               </Link>
@@ -288,10 +314,10 @@ export default async function ProductDetailsPage({
             </li>
             <li>
               <Link
-                href={`/shop?category=${encodeURIComponent(product.category.slug)}`}
-                className="transition-colors duration-300 hover:text-foreground"
+                href={shopCategoryHref(product.category.slug)}
+                className="inline-block py-2 transition-colors duration-300 hover:text-foreground"
               >
-                {product.category.name}
+                {categoryName}
               </Link>
             </li>
             <li aria-hidden="true" className="text-border">
@@ -301,8 +327,8 @@ export default async function ProductDetailsPage({
           </ol>
         </nav>
 
-        <section className="mt-8 grid items-start gap-8 lg:mt-10 lg:grid-cols-2 lg:gap-12 xl:gap-16">
-          <div className="w-full min-w-0">
+        <section className="mt-3 grid items-start gap-6 lg:mt-4 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1fr)] lg:gap-12 xl:gap-16">
+          <div className="w-full min-w-0 lg:sticky lg:top-28">
             <ProductStage
               tint={categoryTint(product.category.slug)}
               src={imageSrc}
@@ -310,109 +336,160 @@ export default async function ProductDetailsPage({
               slug={product.slug}
               priority
             />
-
-            {product.images.length > 1 && (
-              <div className="mt-3 flex gap-2">
-                {product.images.map((image, index) => (
-                  <div
-                    key={image.id}
-                    className={
-                      index === 0
-                        ? "relative aspect-square w-[4.25rem] overflow-hidden rounded-xl border border-foreground/70 bg-card"
-                        : "relative aspect-square w-[4.25rem] overflow-hidden rounded-xl border border-border bg-card"
-                    }
-                  >
-                    <img
-                      src={productImagePath(product.slug)}
-                      alt={image.altText ?? product.name}
-                      className="absolute inset-0 h-full w-full object-contain object-center p-1"
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
 
           <div className="flex w-full min-w-0 flex-col lg:pt-1">
-            <p className="eyebrow">{product.category.name}</p>
+            <p className="eyebrow">{categoryName}</p>
 
             <h1 className="mt-2 font-heading text-[2.4rem] leading-[1.02] tracking-[-0.022em] text-balance sm:text-[3.1rem]">
               {product.name}
             </h1>
 
-            <p className="mt-4 text-[0.92rem] leading-7 text-muted-foreground">
+            <p className="mt-3 text-base leading-7 text-foreground/80">
               {product.description}
             </p>
 
-            <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <p className="text-[1.75rem] font-medium tabular-nums">
+            <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
+              <p className="text-[1.9rem] leading-none font-medium tabular-nums">
                 {formatInr(product.price)}
               </p>
-              {product.compareAtPrice ? (
-                <p className="text-[0.9rem] text-muted-foreground line-through tabular-nums">
-                  {formatInr(product.compareAtPrice)}
-                </p>
+              {saving > 0 ? (
+                <>
+                  <p className="text-base text-foreground/65 tabular-nums">
+                    MRP{" "}
+                    <span className="line-through">
+                      {formatInr(product.compareAtPrice!)}
+                    </span>
+                  </p>
+                  <p className="rounded-full bg-apricot px-3 py-1 text-sm font-medium tabular-nums">
+                    Save {formatInr(saving)}
+                  </p>
+                </>
               ) : null}
             </div>
 
-            <p className="mt-2 text-[0.78rem] text-muted-foreground">
-              MRP inclusive of all taxes
-            </p>
-
-            <div className="mt-4 flex items-center gap-2.5 text-sm text-muted-foreground">
+            <p className="mt-2.5 flex flex-wrap items-center gap-x-2.5 text-sm text-foreground/75">
               <span
-                className={`size-1.5 rounded-full ${
-                  inStock ? "bg-primary" : "bg-muted-foreground/70"
+                className={`size-2 rounded-full ${
+                  inStock ? "bg-[#4c7a4f]" : "bg-muted-foreground/70"
                 }`}
                 aria-hidden="true"
               />
-              <span>{stockLabel(product.stock)}</span>
-            </div>
+              {stockLabel(product.stock)}
+              <span>Price includes all taxes</span>
+            </p>
 
             <ProductPurchaseControls
               productId={product.id}
+              productName={product.name}
+              price={Number(product.price)}
               stock={product.stock}
               initialWishlisted={wishlisted}
             />
 
-            <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-3xl bg-honey px-6 py-5">
-              {TRUST_ITEMS.map((item) => (
-                <li key={item} className="text-sm font-medium text-primary">
-                  {item}
+            <ul className="mt-6 grid grid-cols-3 gap-2 text-center">
+              {DELIVERY_FACTS.map(({ icon: Icon, title, detail }) => (
+                <li key={title}>
+                  <Icon
+                    className="mx-auto size-5"
+                    strokeWidth={1.6}
+                    aria-hidden="true"
+                  />
+                  <p className="mt-2 text-sm leading-5 font-medium">{title}</p>
+                  <p className="text-[0.8rem] leading-5 text-foreground/75">
+                    {detail}
+                  </p>
                 </li>
               ))}
             </ul>
+
+            <ProductFacts product={product} />
           </div>
         </section>
 
+        {included.length > 0 ? (
+          <section className="mt-12 sm:mt-16" aria-labelledby="in-the-set">
+            <h2 id="in-the-set" className="type-h2">
+              In the set
+            </h2>
+            <ul
+              className={cn(
+                "mt-6 grid gap-3 sm:mt-8 lg:gap-5",
+                included.length === 3
+                  ? "md:grid-cols-3"
+                  : "sm:grid-cols-2 lg:grid-cols-4",
+              )}
+            >
+              {included.map((item) => (
+                <li key={item.id}>
+                  <Link
+                    href={`/shop/${item.slug}`}
+                    className={cn(
+                      "group flex h-full items-center gap-4 rounded-3xl p-3 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      categoryTint(item.category.slug),
+                    )}
+                  >
+                    <span className="w-20 shrink-0">
+                      <ProductThumb slug={item.slug} alt="" />
+                    </span>
+                    <span>
+                      <span className="type-h4 block underline-offset-4 group-hover:underline">
+                        {item.name}
+                      </span>
+                      <span className="mt-1 block text-sm leading-5 text-foreground/80">
+                        {productBenefit(item.slug)}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
         <ProductDetailSections
-          ingredients={product.ingredients?.trim() || null}
+          ingredients={
+            included.length > 0 ? null : product.ingredients?.trim() || null
+          }
+          isKit={included.length > 0}
           howToUse={product.howToUse?.trim() || null}
-          delivery={DELIVERY_COPY}
-          faq={FAQ_COPY}
         />
 
-        {related.length > 0 && (
+        {routine ? (
           <section
-            className="mt-16 border-t border-border pt-14 sm:mt-20 sm:pt-16"
-            aria-labelledby="complete-ritual"
+            className="mt-12 grid gap-6 rounded-4xl bg-sage px-5 py-8 sm:mt-16 sm:px-10 sm:py-10"
+            aria-labelledby="routine"
           >
-            <div className="max-w-2xl">
-              <h2 id="complete-ritual" className="type-h2">
-                Complete your routine
+            <div>
+              <h2 id="routine" className="type-h2 text-balance">
+                Where it fits in your routine
               </h2>
-              <p className="mt-4 max-w-xl text-sm leading-7 text-muted-foreground">
-                Products that pair well with this one.
+              <p className="mt-2 text-base leading-7 text-foreground/85">
+                Untick anything you already have, then add the rest together.
               </p>
             </div>
+            <RoutineBuilder
+              routines={[routine]}
+              currentSlug={product.slug}
+              twoColumns
+            />
+          </section>
+        ) : null}
 
-            <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-8 lg:grid-cols-4">
-              {related.map((recommendation) => (
-                <ProductCard key={recommendation.id} product={recommendation} />
+        <ProductQuestions questions={QUESTIONS} />
+
+        {similar.length > 0 ? (
+          <section className="mt-12 sm:mt-16" aria-labelledby="similar">
+            <h2 id="similar" className="type-h2">
+              You may also like
+            </h2>
+            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 sm:mt-8 sm:gap-x-8 lg:grid-cols-4">
+              {similar.map((item) => (
+                <ProductCard key={item.id} product={item} />
               ))}
             </div>
           </section>
-        )}
+        ) : null}
       </div>
     </main>
   );

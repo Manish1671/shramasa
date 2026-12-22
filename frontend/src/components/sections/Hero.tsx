@@ -129,7 +129,7 @@ export async function Hero() {
                 href={`/shop/${tag.slug}`}
                 style={{ animationDelay: `${0.5 + index * 0.18}s` }}
                 className={cn(
-                  "hero-tag absolute z-20 flex items-center gap-2 rounded-full bg-card py-1.5 pr-3 pl-2.5 text-xs font-medium whitespace-nowrap text-primary shadow-[0_6px_20px_#4a2f0a2e] transition-colors duration-300 outline-none hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring lg:py-2 lg:pr-4 lg:pl-3 lg:text-sm",
+                  "hero-tag absolute z-20 before:absolute before:-inset-2 before:content-[''] flex items-center gap-2 rounded-full bg-card py-1.5 pr-3 pl-2.5 text-xs font-medium whitespace-nowrap text-primary shadow-[0_6px_20px_#4a2f0a2e] transition-colors duration-300 outline-none hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring lg:py-2 lg:pr-4 lg:pl-3 lg:text-sm",
                   tag.position,
                 )}
               >

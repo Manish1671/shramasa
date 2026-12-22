@@ -49,7 +49,10 @@ const PRODUCT_IMAGE_SIZES: Record<string, { width: number; height: number }> = {
   "whipped-body-cream": { width: 345, height: 527 },
 };
 
-export function productImageSize(slug: string): { width: number; height: number } {
+export function productImageSize(slug: string): {
+  width: number;
+  height: number;
+} {
   return PRODUCT_IMAGE_SIZES[slug] ?? { width: 350, height: 527 };
 }
 

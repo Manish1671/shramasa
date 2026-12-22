@@ -19,9 +19,9 @@ const pillars = [
 
 export function ShramasaFormula() {
   return (
-    <Section>
+    <Section className="pt-0 sm:pt-0 lg:pt-0">
       <div className="rise grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
-        <div className="product-frame-arch relative mx-auto aspect-[4/5] w-full max-w-[30rem] overflow-hidden bg-secondary">
+        <div className="product-frame-arch relative mx-auto aspect-[4/5] w-full max-w-[18rem] lg:max-w-[30rem] overflow-hidden bg-secondary">
           <Image
             src="/concerns/sun-protection.jpg"
             alt=""

@@ -4,11 +4,7 @@ import { useState, useTransition } from "react";
 
 import { submitContactAction } from "@/app/contact/actions";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -64,7 +60,7 @@ export function ContactForm() {
   }
 
   return (
-    <Card>
+    <Card className="rounded-3xl p-3 sm:p-6">
       <CardHeader>
         <h2 className="type-h3">Send a message</h2>
       </CardHeader>
@@ -72,7 +68,13 @@ export function ContactForm() {
         <form action={handleSubmit} className="space-y-5">
           <div className="space-y-2">
             <Label htmlFor="contact-name">Name</Label>
-            <Input id="contact-name" name="name" required className="h-10" />
+            <Input
+              id="contact-name"
+              name="name"
+              autoComplete="name"
+              required
+              className="h-12 rounded-xl bg-background px-4"
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="contact-email">Email</Label>
@@ -80,8 +82,9 @@ export function ContactForm() {
               id="contact-email"
               name="email"
               type="email"
+              autoComplete="email"
               required
-              className="h-10"
+              className="h-12 rounded-xl bg-background px-4"
             />
           </div>
           <div className="space-y-2">
@@ -91,7 +94,7 @@ export function ContactForm() {
               name="message"
               required
               rows={5}
-              className="w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="w-full rounded-xl border border-input bg-background px-4 py-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             />
           </div>
           {error ? (
@@ -99,7 +102,12 @@ export function ContactForm() {
               {error}
             </p>
           ) : null}
-          <Button type="submit" size="lg" disabled={pending}>
+          <Button
+            type="submit"
+            size="lg"
+            className="h-13 px-8 text-base"
+            disabled={pending}
+          >
             {pending ? "Sending..." : "Send message"}
           </Button>
         </form>

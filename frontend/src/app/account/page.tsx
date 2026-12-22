@@ -1,16 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { logoutAction } from "@/app/commerce/actions";
 import { AccountAddresses } from "@/components/commerce/AccountAddresses";
 import { Button, buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { ApiError, apiFetch, getCurrentUser } from "@/lib/api";
 import type { Address } from "@/lib/types";
+
+export const metadata: Metadata = { title: "Your account" };
 
 export default async function AccountPage() {
   const user = await getCurrentUser();
@@ -26,9 +25,7 @@ export default async function AccountPage() {
     addresses = await apiFetch<Address[]>("/addresses");
   } catch (error) {
     addressesError =
-      error instanceof ApiError
-        ? error.message
-        : "Unable to load addresses.";
+      error instanceof ApiError ? error.message : "Unable to load addresses.";
   }
 
   return (
@@ -80,7 +77,9 @@ export default async function AccountPage() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Phone</p>
-                <p className="mt-1 font-medium">{user.phone ?? "Not provided"}</p>
+                <p className="mt-1 font-medium">
+                  {user.phone ?? "Not provided"}
+                </p>
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Member since</p>

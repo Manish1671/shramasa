@@ -51,7 +51,10 @@ export function MegaMenu({ item }: MegaMenuProps) {
         ))}
 
         {mega.featured ? (
-          <Link href={mega.featured.href} className="group block w-full max-w-[13rem] justify-self-end">
+          <Link
+            href={mega.featured.href}
+            className="group block w-full max-w-[13rem] justify-self-end"
+          >
             <ProductPhotoFrame
               src={productImagePath(mega.featured.href.replace("/shop/", ""))}
               alt=""

@@ -22,7 +22,7 @@ export function QuietLink({
     <Link
       href={href}
       className={cn(
-        "link-quiet group",
+        "link-quiet group py-2",
         onDark && "text-primary-foreground/85 hover:text-primary-foreground",
         className,
       )}

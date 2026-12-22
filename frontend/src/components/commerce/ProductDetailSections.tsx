@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 
+import { cn } from "@/lib/utils";
+
 function formatHowToSteps(content: string): string[] {
   const sentences = content
     .split(/(?<=[.!?])\s+(?=[A-Z0-9])/)
@@ -42,16 +44,17 @@ function MissingCopy({ label }: { label: string }) {
   );
 }
 
+export type ProductQuestion = { question: string; answer: ReactNode };
+
 export function ProductDetailSections({
   ingredients,
+  isKit = false,
   howToUse,
-  delivery,
-  faq,
 }: {
   ingredients: string | null;
+  /** Kits list their products instead of ingredients. */
+  isKit?: boolean;
   howToUse: string | null;
-  delivery: ReactNode;
-  faq: ReactNode;
 }) {
   const ingredientItems = ingredients
     ? formatIngredientItems(ingredients)
@@ -60,94 +63,95 @@ export function ProductDetailSections({
 
   return (
     <section
-      className="mt-16 border-t border-border pt-14 sm:mt-20 lg:pt-16"
-      aria-labelledby="product-details-heading"
+      className={cn(
+        "mt-12 grid gap-4 sm:mt-16 lg:gap-6",
+        !isKit && "lg:grid-cols-2",
+      )}
+      aria-label="Product details"
     >
-      <div className="max-w-2xl">
-        <h2 id="product-details-heading" className="type-h2">
-          Product details
-        </h2>
-      </div>
-
-      <div className="mt-8 grid gap-4 lg:grid-cols-2 lg:gap-6">
-        <article className="rounded-3xl bg-secondary px-6 py-8 sm:px-10 sm:py-10">
-          <h3 className="type-h3">Ingredients</h3>
+      {isKit ? null : (
+        <article className="rounded-3xl bg-secondary px-6 py-7 sm:px-8 sm:py-8">
+          <h2 className="type-h3">What&apos;s inside</h2>
           {ingredients ? (
             <>
               {ingredientItems ? (
-                <ul className="mt-6 max-w-2xl space-y-2.5">
-                  {ingredientItems.map((item, index) => (
+                <ul className="mt-5 flex flex-wrap gap-2.5">
+                  {ingredientItems.map((item) => (
                     <li
-                      key={`${item}-${index}`}
-                      className="flex gap-3 text-sm leading-7 text-muted-foreground"
+                      key={item}
+                      className="rounded-full bg-background px-5 py-2.5 text-[0.95rem] leading-6 first-letter:uppercase"
                     >
-                      <span
-                        className="mt-3 size-1 shrink-0 rounded-full bg-foreground/50"
-                        aria-hidden="true"
-                      />
-                      <span>{item}</span>
+                      {item}
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
-                  {ingredients}
-                </p>
+                <p className="mt-4 text-[0.95rem] leading-7">{ingredients}</p>
               )}
-              <p className="mt-5 max-w-2xl text-xs leading-6 text-muted-foreground">
-                Key ingredients for guidance. The full composition is on the
-                pack. Patch-test if you have sensitive skin.
+              <p className="mt-6 max-w-lg text-sm leading-6 text-foreground/75">
+                These are the key ingredients. The full list is on the pack.
               </p>
             </>
           ) : (
             <MissingCopy label="The key-ingredient list for this product is being completed." />
           )}
         </article>
+      )}
 
-        <article className="rounded-3xl bg-sage px-6 py-8 sm:px-10 sm:py-10 [&_.text-muted-foreground]:text-foreground/85">
-          <h3 className="type-h3">How to use</h3>
-          {howToUse && howToSteps.length > 1 ? (
-            <ol className="mt-6 max-w-2xl space-y-4">
-              {howToSteps.map((step, index) => (
-                <li
-                  key={`how-to-${index}`}
-                  className="flex gap-4 text-sm leading-7 text-muted-foreground"
-                >
+      <article className="rounded-3xl bg-apricot/55 px-6 py-7 sm:px-8 sm:py-8">
+        <h2 className="type-h3">How to use</h2>
+        {howToUse ? (
+          <ol className="mt-5 max-w-2xl space-y-4">
+            {howToSteps.map((step, index) => (
+              <li
+                key={step}
+                className="flex items-start gap-4 text-[0.95rem] leading-7"
+              >
+                {howToSteps.length > 1 ? (
                   <span
-                    className="mt-0.5 font-heading text-base text-primary lining-nums"
+                    className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm text-primary-foreground tabular-nums"
                     aria-hidden="true"
                   >
-                    {String(index + 1).padStart(2, "0")}
+                    {index + 1}
                   </span>
-                  <span>{step}</span>
-                </li>
-              ))}
-            </ol>
-          ) : howToUse ? (
-            <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
-              {howToUse}
-            </p>
-          ) : (
-            <MissingCopy label="Usage notes for this product are being completed." />
-          )}
-        </article>
-      </div>
+                ) : null}
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <MissingCopy label="Usage notes for this product are being completed." />
+        )}
+      </article>
+    </section>
+  );
+}
 
-      <div className="mt-6">
-        {[
-          { title: "Delivery & Returns", content: delivery },
-          { title: "FAQ", content: faq },
-        ].map((detail) => (
-          <details key={detail.title} className="group border-b border-border">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-[0.95rem] transition-opacity duration-300 hover:opacity-70">
-              {detail.title}
+export function ProductQuestions({
+  questions,
+}: {
+  questions: ProductQuestion[];
+}) {
+  return (
+    <section
+      className="mt-12 grid gap-4 sm:mt-16 lg:grid-cols-[1fr_1.9fr] lg:gap-14"
+      aria-labelledby="questions"
+    >
+      <h2 id="questions" className="type-h2">
+        Questions
+      </h2>
+      <div className="border-t border-border">
+        {questions.map(({ question, answer }) => (
+          <details key={question} className="group border-b border-border">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-base font-medium transition-opacity duration-300 hover:opacity-70 [&::-webkit-details-marker]:hidden">
+              {question}
               <ChevronDown
                 className="size-4 shrink-0 text-muted-foreground transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none"
                 aria-hidden="true"
               />
             </summary>
-            <p className="max-w-2xl pb-5 pr-8 text-sm leading-7 text-muted-foreground">
-              {detail.content}
+            <p className="max-w-2xl pr-8 pb-5 text-[0.95rem] leading-7 text-foreground/80">
+              {answer}
             </p>
           </details>
         ))}

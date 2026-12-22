@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Geist_Mono, Outfit } from "next/font/google";
 
+import { CartToast } from "@/components/commerce/CartToast";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { ConditionalFooter } from "@/components/layout/ConditionalFooter";
 import { Footer } from "@/components/layout/Footer";
+import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { Navbar } from "@/components/layout/Navbar";
 import { SITE_URL } from "@/lib/config";
 
@@ -70,6 +72,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${outfit.variable} ${cormorant.variable} ${geistMono.variable} h-full`}
     >
       <body className="flex min-h-full flex-col font-sans">
@@ -79,6 +82,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ConditionalFooter>
           <Footer />
         </ConditionalFooter>
+        <MobileTabBar />
+        <CartToast />
       </body>
     </html>
   );

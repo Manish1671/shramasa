@@ -1,9 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 
 import { addToCartAction } from "@/app/commerce/actions";
+import { announceAddedToCart } from "@/components/commerce/CartToast";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -36,6 +37,12 @@ export function AddToCartButton({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
+  useEffect(() => {
+    if (!success) return;
+    const timer = window.setTimeout(() => setSuccess(false), 2500);
+    return () => window.clearTimeout(timer);
+  }, [success]);
+
   function handleClick() {
     setError(null);
     setSuccess(false);
@@ -43,7 +50,9 @@ export function AddToCartButton({
       const result = await addToCartAction(productId, quantity);
       if (!result.ok) {
         if (result.error?.includes("sign in")) {
-          router.push(`/login?next=${encodeURIComponent(window.location.pathname)}`);
+          router.push(
+            `/login?next=${encodeURIComponent(window.location.pathname)}`,
+          );
           return;
         }
         setError(result.error);
@@ -54,6 +63,7 @@ export function AddToCartButton({
         router.push("/cart");
         return;
       }
+      announceAddedToCart("Added to your cart");
       router.refresh();
     });
   }

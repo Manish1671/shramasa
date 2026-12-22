@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Heart } from "lucide-react";
@@ -8,9 +9,12 @@ import { WishlistToggleButton } from "@/components/commerce/WishlistToggleButton
 import { buttonVariants } from "@/components/ui/button";
 import { ApiError, apiFetch, getAccessToken } from "@/lib/api";
 import { formatInr } from "@/lib/format";
+import { productBenefit } from "@/lib/product-benefits";
 import { productImagePath } from "@/lib/product-image";
 import type { Wishlist } from "@/lib/types";
 import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = { title: "Wishlist" };
 
 export default async function WishlistPage() {
   const token = await getAccessToken();
@@ -74,20 +78,22 @@ export default async function WishlistPage() {
   }
 
   return (
-    <main className="px-6 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
+    <main className="px-6 py-8 sm:px-8 sm:py-12 lg:px-10">
       <div className="mx-auto max-w-[80rem]">
-        <div className="border-b border-border pb-12">
-          <p className="eyebrow">Saved</p>
-          <h1 className="type-h2 mt-4">Wishlist</h1>
-          <p className="type-body mt-5">
+        <div className="border-b border-border pb-6">
+          <h1 className="type-h2">Wishlist</h1>
+          <p className="type-body mt-2">
             {wishlist.itemCount} saved{" "}
             {wishlist.itemCount === 1 ? "product" : "products"}
           </p>
         </div>
 
-        <div className="mt-14 grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-8 lg:grid-cols-3 xl:grid-cols-4">
           {wishlist.items.map((item) => (
-            <article key={item.id} className="group relative flex h-full flex-col">
+            <article
+              key={item.id}
+              className="group relative flex h-full flex-col"
+            >
               <Link
                 href={`/shop/${item.product.slug}`}
                 className="absolute inset-0 z-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
@@ -112,8 +118,8 @@ export default async function WishlistPage() {
                 <h2 className="type-h4 decoration-foreground/30 underline-offset-[6px] group-hover:underline">
                   {item.product.name}
                 </h2>
-                <p className="mt-2.5 line-clamp-2 text-sm leading-6 text-muted-foreground">
-                  {item.product.description}
+                <p className="mt-1 text-sm leading-5 text-foreground/75">
+                  {productBenefit(item.product.slug)}
                 </p>
                 <div className="mt-auto flex items-baseline justify-between gap-3 pt-5">
                   <span className="text-lg font-medium tabular-nums">

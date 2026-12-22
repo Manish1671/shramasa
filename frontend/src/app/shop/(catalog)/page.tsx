@@ -18,14 +18,16 @@ type ShopPageProps = {
 export async function generateMetadata({
   searchParams,
 }: ShopPageProps): Promise<Metadata> {
-  const { concern, category } = await searchParams;
+  const { concern, category, q } = await searchParams;
 
   // Same precedence as ShopCatalog: concern wins over category.
   const activeConcern =
     typeof concern === "string" ? getConcernBySlug(concern) : undefined;
   if (activeConcern) {
     return {
-      title: `${activeConcern.name} Care`,
+      title: /care$/i.test(activeConcern.name)
+        ? activeConcern.name
+        : `${activeConcern.name} Care`,
       description: activeConcern.description,
       alternates: { canonical: shopConcernHref(activeConcern.slug) },
     };
@@ -42,7 +44,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: "Shop",
+    title: typeof q === "string" && q.trim() ? `Search: ${q.trim()}` : "Shop",
     description:
       "Shop Shramasa skincare and haircare essentials — serums, cleansers, SPF, oils, and more.",
     alternates: { canonical: "/shop" },

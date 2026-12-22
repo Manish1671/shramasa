@@ -1,18 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Package } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { ProductThumb } from "@/components/commerce/ProductThumb";
 import { ApiError, apiFetch, getAccessToken } from "@/lib/api";
 import { formatInr, formatOrderStatus } from "@/lib/format";
 import type { Order } from "@/lib/types";
+
+export const metadata: Metadata = { title: "Your orders" };
 
 export default async function OrdersPage() {
   const token = await getAccessToken();
@@ -35,9 +34,7 @@ export default async function OrdersPage() {
     return (
       <main className="flex flex-1 items-center justify-center px-6 py-24">
         <div className="mx-auto max-w-md text-center">
-          <h1 className="type-h3">
-            Orders unavailable
-          </h1>
+          <h1 className="type-h3">Orders unavailable</h1>
           <p className="mt-4 text-muted-foreground">
             {errorMessage ?? "Unable to load orders."}
           </p>
@@ -56,12 +53,9 @@ export default async function OrdersPage() {
               aria-hidden="true"
             />
           </div>
-          <h1 className="type-h3 mt-8">
-            No orders yet
-          </h1>
+          <h1 className="type-h3 mt-8">No orders yet</h1>
           <p className="mt-4 text-base leading-7 text-muted-foreground">
-            When you place an order, it will appear here with tracking and
-            details.
+            When you place an order, it will appear here with its status.
           </p>
           <Link
             href="/shop"
@@ -75,11 +69,9 @@ export default async function OrdersPage() {
   }
 
   return (
-    <main className="px-6 py-16 sm:py-20 lg:py-24">
+    <main className="px-5 py-8 sm:px-8 sm:py-12">
       <div className="mx-auto max-w-4xl">
-        <h1 className="type-h2">
-          My Orders
-        </h1>
+        <h1 className="type-h2">My Orders</h1>
         <p className="mt-4 text-base text-muted-foreground">
           Review your past and current Shramasa orders.
         </p>
@@ -112,29 +104,29 @@ export default async function OrdersPage() {
               <CardContent>
                 <div className="space-y-4">
                   {order.items.map((item) => (
-                      <div
-                        key={item.id}
-                        className="grid grid-cols-[3.5rem_1fr_auto] items-center gap-3"
-                      >
-                        <ProductThumb
-                          slug={item.product.slug}
-                          alt={item.productName}
-                          sizes="56px"
-                          className="w-14"
-                        />
-                        <div>
-                          <p className="text-sm font-medium">
-                            {item.productName}
-                          </p>
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            Qty {item.quantity}
-                          </p>
-                        </div>
-                        <span className="text-sm font-medium">
-                          {formatInr(item.lineTotal)}
-                        </span>
+                    <div
+                      key={item.id}
+                      className="grid grid-cols-[3.5rem_1fr_auto] items-center gap-3"
+                    >
+                      <ProductThumb
+                        slug={item.product.slug}
+                        alt={item.productName}
+                        sizes="56px"
+                        className="w-14"
+                      />
+                      <div>
+                        <p className="text-sm font-medium">
+                          {item.productName}
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          Qty {item.quantity}
+                        </p>
                       </div>
-                    ))}
+                      <span className="text-sm font-medium">
+                        {formatInr(item.lineTotal)}
+                      </span>
+                    </div>
+                  ))}
                 </div>
                 <Separator className="my-5" />
                 <Link

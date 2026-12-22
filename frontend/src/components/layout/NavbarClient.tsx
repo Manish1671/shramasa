@@ -2,7 +2,15 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Heart, Menu, Search, ShoppingBag, UserRound, X } from "lucide-react";
+import {
+  ChevronDown,
+  Heart,
+  Menu,
+  Search,
+  ShoppingBag,
+  UserRound,
+  X,
+} from "lucide-react";
 import {
   useEffect,
   useId,
@@ -13,6 +21,7 @@ import {
 
 import { MegaMenu } from "@/components/layout/MegaMenu";
 import { Button } from "@/components/ui/button";
+import { shopCategoryHref, shopConcernHref } from "@/lib/concerns";
 import { NAV_ITEMS } from "@/lib/nav-menu";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +30,15 @@ type NavbarClientProps = {
   isAdmin: boolean;
   cartCount: number;
 };
+
+const SEARCH_IDEAS = [
+  { label: "Vitamin C", href: "/shop?q=vitamin%20c" },
+  { label: "Niacinamide", href: "/shop?q=niacinamide" },
+  { label: "Acne", href: shopConcernHref("acne-breakouts") },
+  { label: "Hair fall", href: shopConcernHref("hair-fall-weakness") },
+  { label: "Sunscreen", href: "/shop?q=sunscreen" },
+  { label: "Kits", href: shopCategoryHref("ritual-kits") },
+];
 
 function subscribeToScroll(onChange: () => void) {
   window.addEventListener("scroll", onChange, { passive: true });
@@ -69,12 +87,15 @@ export function NavbarClient({
     window.clearTimeout(closeTimer.current);
   }
 
-  useEffect(() => {
+  // Moving to another page closes everything.
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
     setOpen(false);
     setMenu(null);
     setSearchOpen(false);
     setMobileSection(null);
-  }, [pathname]);
+  }
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -98,14 +119,13 @@ export function NavbarClient({
     };
   }, []);
 
+  const iconLinkClass =
+    "inline-flex size-10 items-center justify-center text-foreground/80 transition-colors duration-300 hover:text-foreground";
+
+  const activeMega = NAV_ITEMS.find((item) => item.id === menu && item.mega);
   if (pathname.startsWith("/admin")) {
     return null;
   }
-
-  const iconLinkClass =
-    "inline-flex size-8 items-center justify-center text-foreground/80 transition-colors duration-300 hover:text-foreground";
-
-  const activeMega = NAV_ITEMS.find((item) => item.id === menu && item.mega);
 
   return (
     <header
@@ -126,7 +146,7 @@ export function NavbarClient({
         >
           <Link
             href="/"
-            className="font-heading text-[1.75rem] leading-none min-[360px]:text-[2rem] tracking-[-0.01em] text-foreground transition-opacity duration-300 hover:opacity-75"
+            className="py-2 font-heading text-[1.75rem] leading-none min-[360px]:text-[2rem] tracking-[-0.01em] text-foreground transition-opacity duration-300 hover:opacity-75"
           >
             Shramasa
           </Link>
@@ -192,8 +212,8 @@ export function NavbarClient({
 
           <div
             className={cn(
-              "col-start-3 flex items-center gap-1 rounded-full transition-colors duration-300",
-              overBanner && "bg-card px-1 py-1 min-[360px]:px-2",
+              "col-start-3 flex items-center rounded-full transition-colors duration-300",
+              overBanner && "bg-card px-1",
             )}
           >
             <button
@@ -211,14 +231,14 @@ export function NavbarClient({
             </button>
             <Link
               href="/wishlist"
-              className={iconLinkClass}
+              className={cn(iconLinkClass, "hidden lg:inline-flex")}
               aria-label="Wishlist"
             >
               <Heart aria-hidden="true" className="size-[1.05rem]" />
             </Link>
             <Link
               href={isAuthenticated ? "/account" : "/login"}
-              className={cn(iconLinkClass, "hidden sm:inline-flex")}
+              className={cn(iconLinkClass, "hidden lg:inline-flex")}
               aria-label={isAuthenticated ? "Account" : "Log in"}
             >
               <UserRound aria-hidden="true" className="size-[1.05rem]" />
@@ -234,7 +254,7 @@ export function NavbarClient({
             >
               <ShoppingBag aria-hidden="true" className="size-[1.05rem]" />
               {cartCount > 0 ? (
-                <span className="absolute top-1 right-0.5 min-w-3 text-center text-[0.6875rem] font-medium text-foreground tabular-nums">
+                <span className="absolute top-0.5 right-0 flex h-[1.1rem] min-w-[1.1rem] items-center justify-center rounded-full bg-primary px-1 text-[0.6875rem] font-medium text-primary-foreground tabular-nums">
                   {cartCount > 99 ? "99+" : cartCount}
                 </span>
               ) : null}
@@ -243,7 +263,7 @@ export function NavbarClient({
               type="button"
               variant="ghost"
               size="icon"
-              className="text-foreground hover:bg-secondary hover:text-foreground lg:hidden"
+              className="size-10 text-foreground hover:bg-secondary hover:text-foreground lg:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? "Close menu" : "Open menu"}
@@ -279,7 +299,7 @@ export function NavbarClient({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               autoFocus
-              placeholder="Search the collection"
+              placeholder="Try “niacinamide” or “dry hair”"
               className="h-11 w-full border-0 bg-transparent text-base outline-none placeholder:text-muted-foreground"
             />
             <button
@@ -289,6 +309,18 @@ export function NavbarClient({
               Search
             </button>
           </form>
+          <div className="mx-auto mt-2 flex max-w-[80rem] flex-wrap gap-2 pb-1">
+            {SEARCH_IDEAS.map((idea) => (
+              <Link
+                key={idea.label}
+                href={idea.href}
+                onClick={() => setSearchOpen(false)}
+                className="flex h-10 items-center rounded-full bg-honey px-4 text-sm transition-colors duration-300 hover:bg-apricot"
+              >
+                {idea.label}
+              </Link>
+            ))}
+          </div>
         </div>
       ) : null}
 
@@ -301,66 +333,82 @@ export function NavbarClient({
       {open ? (
         <div
           id="mobile-menu"
-          className="max-h-[calc(100svh-7.5rem)] overflow-y-auto border-t border-border bg-card px-6 py-8 lg:hidden"
+          className="h-[calc(100svh-6.75rem)] overflow-y-auto border-t border-border bg-card px-6 pt-2 pb-28 lg:hidden"
         >
-          <div className="flex flex-col gap-1">
-            {NAV_ITEMS.map((item) => (
-              <div
-                key={item.id}
-                className="border-b border-border py-4 last:border-b-0"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <Link
-                    href={item.href}
-                    className="font-heading text-2xl tracking-tight text-foreground"
-                  >
-                    {item.label}
-                  </Link>
+          <div className="flex flex-col">
+            {NAV_ITEMS.map((item) => {
+              const expanded = mobileSection === item.id;
+              const labelClass =
+                "flex min-h-14 w-full items-center justify-between font-heading text-2xl font-medium tracking-tight";
+              return (
+                <div key={item.id} className="border-b border-border">
                   {item.mega ? (
                     <button
                       type="button"
-                      className="text-sm text-muted-foreground"
-                      aria-expanded={mobileSection === item.id}
+                      className={labelClass}
+                      aria-expanded={expanded}
                       onClick={() =>
-                        setMobileSection((current) =>
-                          current === item.id ? null : item.id,
-                        )
+                        setMobileSection(expanded ? null : item.id)
                       }
                     >
-                      {mobileSection === item.id ? "Close" : "Explore"}
+                      {item.label}
+                      <ChevronDown
+                        className={cn(
+                          "size-5 text-foreground/60 transition-transform duration-300",
+                          expanded && "rotate-180",
+                        )}
+                        aria-hidden="true"
+                      />
                     </button>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      className={labelClass}
+                    >
+                      {item.label}
+                    </Link>
+                  )}
+                  {item.mega && expanded ? (
+                    <div className="space-y-5 pt-1 pb-6">
+                      <Link
+                        href={item.href}
+                        onClick={() => setOpen(false)}
+                        className="flex h-11 w-fit items-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground"
+                      >
+                        {item.id === "shop"
+                          ? "Shop all products"
+                          : `Shop all ${item.label.toLowerCase()}`}
+                      </Link>
+                      {item.mega.columns.map((column) => (
+                        <div key={column.title}>
+                          <p className="eyebrow">{column.title}</p>
+                          <ul className="mt-2 flex flex-wrap gap-2">
+                            {column.links.map((link) => (
+                              <li key={`${link.href}-${link.label}`}>
+                                <Link
+                                  href={link.href}
+                                  onClick={() => setOpen(false)}
+                                  className="flex h-10 items-center rounded-full bg-honey px-4 text-sm"
+                                >
+                                  {link.label}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
                   ) : null}
                 </div>
-                {item.mega && mobileSection === item.id ? (
-                  <div className="mt-4 grid gap-6 pb-2">
-                    {item.mega.columns.map((column) => (
-                      <div key={column.title}>
-                        <p className="eyebrow">{column.title}</p>
-                        <ul className="mt-2.5 space-y-2">
-                          {column.links.map((link) => (
-                            <li
-                              key={`${column.title}-${link.href}-${link.label}`}
-                            >
-                              <Link
-                                href={link.href}
-                                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-                              >
-                                {link.label}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-                ) : null}
-              </div>
-            ))}
+              );
+            })}
             <Link
               href={isAuthenticated ? "/account" : "/login"}
-              className="pt-4 font-heading text-2xl tracking-tight text-foreground"
+              onClick={() => setOpen(false)}
+              className="flex min-h-14 items-center font-heading text-2xl font-medium tracking-tight"
             >
-              {isAuthenticated ? "Account" : "Login"}
+              {isAuthenticated ? "Account" : "Log in"}
             </Link>
             {isAdmin ? (
               <Link

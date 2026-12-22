@@ -66,6 +66,36 @@ export async function addToCartAction(
   }
 }
 
+/** Adds one of each product, in order, so every total stays correct. */
+export async function addManyToCartAction(
+  productIds: string[],
+): Promise<ActionResult<Cart>> {
+  const token = await getAccessToken();
+  if (!token) {
+    return failure("Please sign in to add items to your cart.");
+  }
+
+  let cart: Cart | null = null;
+  try {
+    for (const productId of productIds) {
+      cart = await apiFetch<Cart>("/cart/items", {
+        method: "POST",
+        body: JSON.stringify({ productId, quantity: 1 }),
+      });
+    }
+  } catch (error) {
+    revalidateCommerce();
+    const { error: message } = handleError<Cart>(error);
+    return failure(
+      cart ? `Some products were added, but not all. ${message}` : message!,
+    );
+  }
+
+  if (!cart) return failure("Choose at least one product.");
+  revalidateCommerce();
+  return success(cart);
+}
+
 export async function updateCartItemAction(
   productId: string,
   quantity: number,

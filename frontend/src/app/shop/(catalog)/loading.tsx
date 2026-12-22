@@ -18,7 +18,10 @@ export default function ShopLoading() {
                 <div className="h-3 w-20 bg-secondary" />
                 <div className="mt-5 space-y-3">
                   {Array.from({ length: 3 }, (_, optionIndex) => (
-                    <div key={optionIndex} className="h-4 w-32 bg-secondary/70" />
+                    <div
+                      key={optionIndex}
+                      className="h-4 w-32 bg-secondary/70"
+                    />
                   ))}
                 </div>
               </div>
